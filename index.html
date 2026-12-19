@@ -46,7 +46,8 @@ textarea{min-height:80px;resize:vertical}
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:10px;min-height:64px;flex-wrap:wrap;padding-block:8px}
 .logo{font-family:var(--fd);font-weight:700;font-size:24px;color:var(--accent);white-space:nowrap;text-decoration:none}
-.search{flex:1;min-width:140px}
+.search{flex:1;min-width:90px;max-width:230px}
+#hdContact{white-space:nowrap}
 .badge{background:var(--gold);color:var(--gold-ink);border-radius:99px;padding:0 8px;margin-inline-start:6px;font-size:13px}
 .acct{position:relative}
 .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--line)}
@@ -59,6 +60,7 @@ textarea{min-height:80px;resize:vertical}
   <button class="burger" id="burger" type="button" aria-label="القائمة" aria-haspopup="true"><span></span><span></span><span></span></button>
   <a class="logo" id="logo" dir="ltr" href="./">Jo Orders</a>
   <input class="search" id="q" type="search" data-i18n-ph="search" placeholder="ابحث عن منتج">
+  <button class="btn alt" id="hdContact" type="button" data-i18n="ctaContact">تواصل معنا</button>
   <button class="btn alt" id="langBtn" type="button">English</button>
   <button class="btn alt" id="themeBtn" type="button" style="min-width:44px;padding-inline:10px" aria-label="theme">☀️</button>
   <div class="acct" id="acct" hidden>
@@ -187,7 +189,7 @@ textarea{min-height:80px;resize:vertical}
     <div id="heroTx">
     <h1 id="heroTitle"></h1>
     <p id="heroSub"></p>
-    <div class="cta"><a class="btn gold" href="#shop" data-i18n="ctaShop">تصفح المنتجات</a><button class="btn ghost" type="button" id="ctaContact" data-i18n="ctaContact">تواصل معنا</button></div>
+    
     </div>
   </div></section>
 
@@ -693,7 +695,7 @@ function openContact(msg,title){const p=$('ctPanel');p.textContent='';const w=St
  const opts=[{icon:'',svg:WA_SVG,name:'WhatsApp',href:'https://wa.me/'+w+(typeof msg==='string'?'?text='+encodeURIComponent(msg):'')}];
  for(const o of opts){const a=h('a',{class:'btn gold',href:o.href,target:'_blank',rel:'noopener',style:'justify-content:flex-start;margin-top:8px'});if(o.svg)a.insertAdjacentHTML('beforeend',o.svg);a.append(o.name);p.append(a)}
  $('ctVeil').hidden=false}
-$('ctaContact').addEventListener('click',()=>openContact());
+$('hdContact').addEventListener('click',()=>openContact());
 for(const e of document.querySelectorAll('.pm.live')){const go=()=>{const k=e.dataset.pay;const name=k==='CliQ'?'CliQ':t('pm4t');openContact(t('payMsg')+name,name+' — '+t('payGo'))};e.addEventListener('click',go);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}})}
 $('ctVeil').addEventListener('click',e=>{if(e.target===$('ctVeil'))$('ctVeil').hidden=true});
 function waIcons(){const b=$('cWa');if(b&&!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',WA_SVG)}
