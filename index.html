@@ -574,10 +574,11 @@ function renderProduct(){const box=$('pdPage');if(!PD.id){box.hidden=true;return
  const opt=PD.oi>=0?p.options[PD.oi]:null;if(PD.gi==null&&opt&&typeof opt.img==='number'&&opt.img>=0)PD.gi=opt.img;const price=opt?optPrice(opt):priceOf(p);
  document.title=(p.title||'')+' | '+(S.settings.storeNameEn||'Jo Orders');
  const info=h('div',{class:'pdinfo'});
- info.append(h('h1',null,...names(p)));
+ info.append(h('div',{style:'display:flex;align-items:flex-start;justify-content:space-between;gap:10px'},h('h1',{style:'margin:0'},...names(p)),favBtn(p.id,'favb')));
  info.append(h('div',{class:'price pdprice',text:fmt(price)}),h('small',{class:'nship',text:t('exShip')}));
  if(hasOpts(p)){info.append(h('div',{class:'pdlab',text:t('size')}));info.append(h('div',{class:'opts'},p.options.map((o,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(i===PD.oi),text:optName(o),onclick:()=>{PD.oi=i;const im=o.img;if(typeof im==='number'&&im>=0)PD.gi=im;renderProduct()}}))))}
  info.append(h('button',{class:'btn gold',type:'button',text:t('add'),onclick:()=>addCart(opt?p.id+'#'+PD.oi:p.id)}));
+ info.append(h('button',{class:'btn alt',type:'button','data-favtxt':p.id,style:'margin-inline-start:8px',text:(isFav(p.id)?'❤️ ':'🤍 ')+(LANG==='en'?'Favorites':'المفضلة'),onclick:()=>{toggleFav(p.id);renderProduct()}}));
  const d=pDesc(p);if(d)info.append(h('div',{class:'pdbox'},h('div',{class:'pdlab',text:t('descTitle')}),h('p',{class:'pddesc',text:d})));
  info.append(h('div',{class:'pdbox',style:'color:var(--mute);font-size:14px',text:t('foot')}));
  box.append(back,h('div',{class:'pdgrid'},gallery(p),info),reviewsBox(p))}
