@@ -85,6 +85,14 @@ textarea{min-height:80px;resize:vertical}
 .heroin{display:flex;align-items:center;gap:clamp(16px,4vw,44px);position:relative}
 .herologo{width:min(var(--logo,230px),70vw);height:auto;aspect-ratio:1/1;flex:none;display:block}
 .mpv .mpvbtn{display:none!important}
+#admin .wrap{max-width:1400px}
+.sitegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.sitegrid{grid-template-columns:1fr}}
+.sitepv{position:sticky;top:76px;display:grid;gap:8px}
+.pvbar{display:flex;gap:6px;flex-wrap:wrap}
+.pvbar .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pvbox{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;direction:ltr}
+#pvFrame{border:0;background:#050505;display:block;transform-origin:top left}
 @media (max-width:640px){.heroin{flex-direction:column;text-align:center}.hero .cta{justify-content:center}.hero p{margin-inline:auto}}
 .hero h1{font-size:clamp(28px,5.5vw,46px);max-width:18ch;position:relative}
 .hero p{color:rgba(255,255,255,.88);max-width:54ch;margin:12px 0 22px;font-size:clamp(16px,2.4vw,19px);position:relative}
@@ -387,7 +395,7 @@ textarea{min-height:80px;resize:vertical}
     <section class="panel" id="pOrders" hidden><div id="oList" style="display:grid;gap:10px"></div></section>
     <section class="panel" id="pMembers" hidden><div id="memList" style="display:grid;gap:10px"></div></section>
     <section class="panel" id="pRevs" hidden><div id="rvList" style="display:grid;gap:10px"></div></section>
-    <section class="panel" id="pSite" hidden>
+    <section class="panel" id="pSite" hidden style="max-width:none"><div class="sitegrid">
       <form class="box" id="siteForm">
         <h3>اللوجو بالواجهة الكبيرة</h3>
         <label class="chk"><input type="checkbox" id="siLogoShow"> إظهار اللوجو</label>
@@ -413,6 +421,11 @@ textarea{min-height:80px;resize:vertical}
         <div class="msg" id="siMsg" role="alert"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">حفظ</button><button class="btn alt" type="button" id="siReset">استرجاع النصوص الأصلية</button></div>
       </form>
+      <div class="sitepv">
+        <div class="pvbar"><button class="btn alt sm" type="button" id="pvPc" aria-pressed="true">🖥 كمبيوتر</button><button class="btn alt sm" type="button" id="pvMob" aria-pressed="false">📱 موبايل</button><button class="btn alt sm" type="button" id="pvReload">⟳ تحديث</button></div>
+        <div class="pvbox" id="pvBox"><iframe id="pvFrame" title="معاينة مباشرة"></iframe></div>
+        <div style="color:var(--mute);font-size:14px">المعاينة بتتغير مباشرة وانت بتعدّل، بدون حفظ. الحفظ بيطبّق التعديل عند الجميع.</div>
+      </div></div>
     </section>
     <section class="panel" id="pStats" hidden>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -805,11 +818,11 @@ const SITE_ABOUT=[['aboutTitle','العنوان',0],['aboutLead','الجملة �
 const effText=(lang,k)=>{const o=S.settings.texts&&S.settings.texts[lang];return o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:I18N[lang][k]};
 function siteRows(box,list){box.textContent='';for(const [k,l,big] of list){const mk=lang=>{const e=h(big?'textarea':'input',{id:'st-'+lang+'-'+k,dir:lang==='en'?'ltr':'rtl'});if(big)e.style.minHeight='70px';e.value=effText(lang,k)||'';return e};
  box.append(h('div',{class:'cols'},h('label',null,l+' (عربي)',mk('ar')),h('label',null,l+' (إنجليزي)',mk('en'))))}}
-function fillSite(){const s=S.settings;$('siLogoShow').checked=s.logoShow!==false;$('siSide').value=s.logoSide==='left'?'left':'right';$('siSize').value=Math.max(80,Math.min(420,num(s.logoSize)||230));$('siSizeV').textContent=$('siSize').value;$('siLogoShowM').checked=s.logoShowM!==false;$('siPosM').value=s.logoPosM==='bottom'?'bottom':'top';$('siSizeM').value=Math.max(60,Math.min(300,num(s.logoSizeM)||150));$('siSizeMV').textContent=$('siSizeM').value;$('siHideHowM').checked=!!s.hideHowM;$('siHideAboutM').checked=!!s.hideAboutM;$('siHideHow').checked=!!s.hideHow;$('siHideAbout').checked=!!s.hideAbout;siteRows($('siHow'),SITE_HOW);siteRows($('siAbout'),SITE_ABOUT);setMsg($('siMsg'),'')}
+function fillSite(){const s=S.settings;$('siLogoShow').checked=s.logoShow!==false;$('siSide').value=s.logoSide==='left'?'left':'right';$('siSize').value=Math.max(80,Math.min(420,num(s.logoSize)||230));$('siSizeV').textContent=$('siSize').value;$('siLogoShowM').checked=s.logoShowM!==false;$('siPosM').value=s.logoPosM==='bottom'?'bottom':'top';$('siSizeM').value=Math.max(60,Math.min(300,num(s.logoSizeM)||150));$('siSizeMV').textContent=$('siSizeM').value;$('siHideHowM').checked=!!s.hideHowM;$('siHideAboutM').checked=!!s.hideAboutM;$('siHideHow').checked=!!s.hideHow;$('siHideAbout').checked=!!s.hideAbout;siteRows($('siHow'),SITE_HOW);siteRows($('siAbout'),SITE_ABOUT);setMsg($('siMsg'),'');initPreview()}
 async function saveSite(e){e.preventDefault();const m=$('siMsg');setMsg(m,'');
  const texts={ar:{},en:{}};for(const lang of ['ar','en'])for(const [k] of [...SITE_HOW,...SITE_ABOUT]){const v=$('st-'+lang+'-'+k).value.trim();if(v!==I18N[lang][k])texts[lang][k]=v}
  const d={logoShow:$('siLogoShow').checked,logoSide:$('siSide').value,logoSize:num($('siSize').value),hideHow:$('siHideHow').checked,hideAbout:$('siHideAbout').checked,logoShowM:$('siLogoShowM').checked,logoPosM:$('siPosM').value,logoSizeM:num($('siSizeM').value),hideHowM:$('siHideHowM').checked,hideAboutM:$('siHideAboutM').checked,texts};
- try{await S.fb.setDoc(S.fb.doc('settings','main'),d,{mergeFields:['logoShow','logoSide','logoSize','hideHow','hideAbout','logoShowM','logoPosM','logoSizeM','hideHowM','hideAboutM','texts']});setMsg(m,'تم الحفظ، والموقع اتحدّث عند الجميع.',true)}catch(err){setMsg(m,'تعذّر الحفظ. تأكد أنك مسجّل بإيميل الأدمن.')}}
+ try{await S.fb.setDoc(S.fb.doc('settings','main'),d,{mergeFields:['logoShow','logoSide','logoSize','hideHow','hideAbout','logoShowM','logoPosM','logoSizeM','hideHowM','hideAboutM','texts']});setMsg(m,'تم الحفظ، والموقع اتحدّث عند الجميع.',true);reloadPreview()}catch(err){setMsg(m,'تعذّر الحفظ. تأكد أنك مسجّل بإيميل الأدمن.')}}
 function applyLayout(){const s=S.settings,r=document.documentElement,mob=window.matchMedia('(max-width:640px)').matches;
  $('about').hidden=!!s.hideAbout||(mob&&!!s.hideAboutM);$('how').hidden=!!s.hideHow||(mob&&!!s.hideHowM);
  const lg=document.querySelector('.herologo'),hi=document.querySelector('.heroin'),tx=$('heroTx');
@@ -818,11 +831,20 @@ function applyLayout(){const s=S.settings,r=document.documentElement,mob=window.
  for(const e of document.querySelectorAll('#about [data-i18n],#how [data-i18n]'))e.hidden=!e.textContent.trim();
  for(const e of document.querySelectorAll('#about .feat'))e.hidden=!e.querySelector('b').textContent.trim();
  for(const e of document.querySelectorAll('#how .steps li'))e.hidden=!e.querySelector('span').textContent.trim()}
-function openMobilePreview(){if($('mpv'))return;const v=h('div',{id:'mpv',style:'position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.88);display:grid;grid-template-rows:auto 1fr;gap:10px;padding:12px'});
+function openMobilePreview(){if($('mpv'))return;const v=h('div',{id:'mpv',style:'position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:12px'});
  const fr=h('iframe',{src:'./?mpv=1',title:'Mobile preview',style:'width:100%;height:100%;border:0;background:#050505'});
- const bar=h('div',{style:'display:flex;gap:8px;justify-content:center'},h('button',{class:'btn alt sm',type:'button',text:'⟳ تحديث',onclick:()=>{try{fr.contentWindow.location.reload()}catch(e){fr.src='./?mpv=1'}}}),h('button',{class:'btn alt sm',type:'button',text:'✕ إغلاق',onclick:()=>v.remove()}));
- const phone=h('div',{style:'width:min(390px,100%);height:min(780px,100%);border:10px solid #2a2a2a;border-radius:36px;overflow:hidden;background:#000;margin:0 auto;align-self:center'},fr);
- v.append(bar,phone);document.body.append(v)}
+ const bs='position:absolute;top:10px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(30,30,30,.9);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:2';
+ const x=h('button',{type:'button',text:'✕','aria-label':'close',style:bs+';right:10px',onclick:()=>v.remove()});
+ const rl=h('button',{type:'button',text:'⟳','aria-label':'refresh',style:bs+';left:10px',onclick:()=>{try{fr.contentWindow.location.reload()}catch(e){fr.src='./?mpv=1'}}});
+ const phone=h('div',{style:'width:min(390px,100%);height:min(780px,calc(100% - 44px));border:10px solid #2a2a2a;border-radius:36px;overflow:hidden;background:#000;margin-top:34px'},fr);
+ v.append(x,rl,phone);document.body.append(v)}
+function draftSite(){const texts={ar:{},en:{}};for(const lang of ['ar','en'])for(const [k] of [...SITE_HOW,...SITE_ABOUT]){const e=$('st-'+lang+'-'+k);if(e)texts[lang][k]=e.value.trim()}
+ return{logoShow:$('siLogoShow').checked,logoSide:$('siSide').value,logoSize:num($('siSize').value),logoShowM:$('siLogoShowM').checked,logoPosM:$('siPosM').value,logoSizeM:num($('siSizeM').value),hideHow:$('siHideHow').checked,hideAbout:$('siHideAbout').checked,hideHowM:$('siHideHowM').checked,hideAboutM:$('siHideAboutM').checked,texts}}
+function sendDraft(){const f=$('pvFrame');if(f&&f.contentWindow&&$('siSize'))f.contentWindow.postMessage({type:'jo-draft',settings:draftSite()},location.origin)}
+function fitPreview(){const box=$('pvBox'),f=$('pvFrame');if(!box||!f||box.offsetParent===null)return;const mob=S.pvMode==='mob',W=mob?390:1100,H=mob?780:720;box.style.maxWidth=mob?'410px':'none';box.style.margin=mob?'0 auto':'0';box.style.width='100%';const k=Math.min(1,(box.clientWidth||520)/W);f.style.width=W+'px';f.style.height=H+'px';f.style.transform='scale('+k+')';box.style.height=Math.round(H*k)+'px'}
+function setPv(m){S.pvMode=m;$('pvPc').setAttribute('aria-pressed',String(m==='pc'));$('pvMob').setAttribute('aria-pressed',String(m==='mob'));fitPreview()}
+function reloadPreview(){const f=$('pvFrame');if(f)f.src='./?mpv=1&t='+Date.now()}
+function initPreview(){const f=$('pvFrame');if(!f)return;if(!S.pvInit){S.pvInit=true;S.pvMode='pc';f.addEventListener('load',sendDraft);$('pvPc').onclick=()=>setPv('pc');$('pvMob').onclick=()=>setPv('mob');$('pvReload').onclick=reloadPreview;$('siteForm').addEventListener('input',sendDraft);window.addEventListener('resize',fitPreview);f.src='./?mpv=1'}setPv(S.pvMode);sendDraft()}
 
 /* ---------- boot ---------- */
 async function initFirebase(cfg){
@@ -831,13 +853,14 @@ async function initFirebase(cfg){
  const a=app.initializeApp(cfg.firebase),au=auth.getAuth(a),db=fs.getFirestore(a);
  S.fb={auth:au,db,GoogleAuthProvider:auth.GoogleAuthProvider,signInWithPopup:auth.signInWithPopup,signOut:auth.signOut,signInWithEmailAndPassword:auth.signInWithEmailAndPassword,createUserWithEmailAndPassword:auth.createUserWithEmailAndPassword,sendPasswordResetEmail:auth.sendPasswordResetEmail,getDoc:fs.getDoc,setDoc:fs.setDoc,updateDoc:fs.updateDoc,deleteDoc:fs.deleteDoc,onSnapshot:fs.onSnapshot,query:fs.query,where:fs.where,add:fs.addDoc,count:fs.getCountFromServer,doc:(c,id)=>fs.doc(db,c,id),col:c=>fs.collection(db,c)};
  S.admin=cfg.adminEmail||'';
- fs.onSnapshot(fs.doc(db,'settings','main'),s=>{if(s.exists()){S.settings={...DEF,...s.data()};fillCatSelect();fillSettings();applyLang()}},()=>{});
+ fs.onSnapshot(fs.doc(db,'settings','main'),s=>{if(s.exists()){S.base=s.data();S.settings={...DEF,...S.base,...(S.draft||{})};fillCatSelect();fillSettings();applyLang()}},()=>{});
  fs.onSnapshot(fs.query(fs.collection(db,'reviews'),fs.where('approved','==',true)),snap=>{S.reviews=snap.docs.map(d=>({id:d.id,...d.data()}));renderProduct()},()=>{});
  fs.onSnapshot(fs.collection(db,'products'),snap=>{S.loaded=true;S.products=snap.docs.map(d=>({id:d.id,...d.data()}));renderGrid();renderCart();renderAdminProducts()},()=>{S.loaded=true;renderGrid()});
  auth.onAuthStateChanged(au,onUser);
  $('acct').hidden=false;$('fbSite').hidden=false;recordVisit()}
 async function boot(){
  loadCart();
+ if(MPV)window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(d&&d.type==='jo-draft'&&d.settings){S.draft=d.settings;S.settings={...DEF,...(S.base||{}),...S.draft};applyLang()}});
  $('logo').addEventListener('click',e=>{if(PD.id)return;e.preventDefault();for(const id of ['profile','admin'])$(id).hidden=true;closeCart();$('menu').hidden=true;S.cat='all';S.q='';$('q').value='';renderChips();renderGrid();window.scrollTo({top:0,behavior:'smooth'})});
  $('themeBtn').onclick=()=>{const r=document.documentElement,l=r.getAttribute('data-theme')==='light';if(l)r.removeAttribute('data-theme');else r.setAttribute('data-theme','light');try{localStorage.setItem('jo-theme',l?'dark':'light')}catch(e){}paintTheme()};
  $('langBtn').onclick=()=>{LANG=LANG==='ar'?'en':'ar';try{localStorage.setItem('jo-lang',LANG)}catch(e){}applyLang()};
@@ -852,7 +875,7 @@ async function boot(){
  $('profileClose').onclick=()=>{$('profile').hidden=true};$('adminClose').onclick=()=>{$('admin').hidden=true};
  $('prForm').addEventListener('submit',saveProfile);$('prPhotoIn').addEventListener('change',pickPhoto);$('prDel').onclick=delMyData;
  $('tProducts').onclick=()=>showTab('tProducts');$('tOrders').onclick=()=>showTab('tOrders');$('tMsgs').onclick=()=>showTab('tMsgs');$('tStats').onclick=()=>{showTab('tStats');loadStats()};$('stRefresh').onclick=loadStats;$('admAdd').onclick=addAdmin;$('tSettings').onclick=()=>showTab('tSettings');$('tMembers').onclick=()=>showTab('tMembers');$('tRevs').onclick=()=>showTab('tRevs');$('tSite').onclick=()=>{showTab('tSite');fillSite()};
- $('siteForm').addEventListener('submit',saveSite);$('siSize').addEventListener('input',()=>{$('siSizeV').textContent=$('siSize').value});$('siReset').onclick=()=>{for(const lang of ['ar','en'])for(const [k] of [...SITE_HOW,...SITE_ABOUT])$('st-'+lang+'-'+k).value=I18N[lang][k]||''};
+ $('siteForm').addEventListener('submit',saveSite);$('siSize').addEventListener('input',()=>{$('siSizeV').textContent=$('siSize').value});$('siReset').onclick=()=>{for(const lang of ['ar','en'])for(const [k] of [...SITE_HOW,...SITE_ABOUT])$('st-'+lang+'-'+k).value=I18N[lang][k]||'';sendDraft()};
  $('mMobile').onclick=()=>{$('menu').hidden=true;openMobilePreview()};$('adminMobile').onclick=openMobilePreview;
  $('siSizeM').addEventListener('input',()=>{$('siSizeMV').textContent=$('siSizeM').value});window.matchMedia('(max-width:640px)').addEventListener('change',applyLayout);
  $('tMenu').onclick=e=>{e.stopPropagation();const m=$('admMenu');m.hidden=!m.hidden;$('tMenu').setAttribute('aria-expanded',String(!m.hidden))};
