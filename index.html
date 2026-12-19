@@ -291,6 +291,13 @@ textarea{min-height:80px;resize:vertical}
 .amenu .tab{text-align:start;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
 .lgf{display:grid;gap:10px;text-align:start}
 .lgsep{color:var(--mute);font-size:14px;text-align:center}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.imgcell{display:grid;gap:4px;justify-items:center;text-align:center;color:var(--mute);font-size:12px}
+.imgslot{width:90px;height:90px;border:1.5px dashed var(--line);border-radius:12px;display:grid;place-items:center;font-size:28px;color:var(--mute);cursor:pointer;overflow:hidden;background:var(--bg)}
+.imgslot.on{border-style:solid}.imgslot img{width:100%;height:100%;object-fit:cover}
+.gal{display:grid;gap:10px}.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs button{width:64px;height:64px;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;background:var(--card)}
+.thumbs button[aria-pressed="true"]{border-color:var(--gold)}.thumbs img{width:100%;height:100%;object-fit:cover}
 .kv{display:flex;gap:6px;flex-wrap:wrap;font-size:14px}.kv span:first-child{color:var(--mute)}
 </style>
 
@@ -339,9 +346,9 @@ textarea{min-height:80px;resize:vertical}
           <label>اسم المنتج<input id="pTitle" required></label>
           <label>التصنيف<select id="pCat"></select></label>
           <label>اسم المنتج بالإنجليزي (اختياري)<input id="pTitleEn" dir="ltr"></label>
-          <label>الوصف بالإنجليزي (اختياري)<input id="pDescEn" dir="ltr"></label>
         </div>
-        <label>الوصف<textarea id="pDesc" placeholder="اكتب وصفك أنت، لا تنسخ نص تيمو"></textarea></label>
+        <label>الوصف<textarea id="pDesc" style="min-height:160px" placeholder="اكتب وصفك أنت، لا تنسخ نص تيمو"></textarea></label>
+        <label>الوصف بالإنجليزي (اختياري)<textarea id="pDescEn" dir="ltr" style="min-height:160px"></textarea></label>
         <div class="cols">
           <label>سعر تيمو بالدولار<input id="pUsd" type="number" min="0" step="0.01" inputmode="decimal"></label>
           <label>سعر البيع بالدينار (فارغ = يُحسب تلقائيًا)<input id="pManual" type="number" min="0" step="0.25" inputmode="decimal"></label>
@@ -352,7 +359,7 @@ textarea{min-height:80px;resize:vertical}
         <button class="btn alt sm" id="pOptAdd" type="button">+ إضافة خيار</button>
         <div class="notice">كل خيار إله مربع: الاسم، سعر تيمو بالدولار، واختياريًا الاسم بالإنجليزي وسعر بيع يدوي. الزبون بيختار الخيار وسعره بيتغير لحاله، وبيتجاهل الموقع سعر تيمو والسعر اليدوي فوق.</div>
         <div class="prev" id="pPrev"></div>
-        <label>صورة المنتج (صورتك أو صورة مسموح استخدامها)<input id="pImg" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <div class="pdlab">صور المنتج (لحد 5 صور، الأولى هي الرئيسية)</div><div class="imgs" id="pImgs"></div>
         <div class="msg" id="pMsg" role="alert"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pSave" type="submit">حفظ المنتج</button><button class="btn alt" id="pCancel" type="button" hidden>إلغاء التعديل</button></div>
       </form>
@@ -499,7 +506,10 @@ function renderProduct(){const box=$('pdPage');if(!PD.id){box.hidden=true;return
  info.append(h('button',{class:'btn gold',type:'button',text:t('add'),onclick:()=>addCart(opt?p.id+'#'+PD.oi:p.id)}));
  const d=pDesc(p);if(d)info.append(h('div',{class:'pdbox'},h('div',{class:'pdlab',text:t('descTitle')}),h('p',{class:'pddesc',text:d})));
  info.append(h('div',{class:'pdbox',style:'color:var(--mute);font-size:14px',text:t('foot')}));
- box.append(back,h('div',{class:'pdgrid'},thumb(p,'ph pdimg'),info),reviewsBox(p))}
+ box.append(back,h('div',{class:'pdgrid'},gallery(p),info),reviewsBox(p))}
+const imgsOf=p=>{const a=(Array.isArray(p.images)?p.images:[]).filter(okImg);return a.length?a:(okImg(p.image)?[p.image]:[])};
+function gallery(p){const a=imgsOf(p);if(a.length<2)return thumb(p,'ph pdimg');if(PD.gi==null||PD.gi>=a.length)PD.gi=0;
+ return h('div',{class:'gal'},thumb({...p,image:a[PD.gi]},'ph pdimg'),h('div',{class:'thumbs'},a.map((src,i)=>h('button',{type:'button','aria-pressed':String(i===PD.gi),'aria-label':String(i+1),onclick:()=>{PD.gi=i;renderProduct()}},h('img',{src,alt:''})))))}
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const pMatch=(p,i)=>i.pid?i.pid===p.id:(i.title===p.title||String(i.title||'').startsWith(p.title+' — '));
 const deliveredFor=p=>(S.myOrders||[]).find(o=>o.status==='delivered'&&(o.items||[]).some(i=>pMatch(p,i)));
@@ -681,13 +691,18 @@ function badOpts(){return [...document.querySelectorAll('#pOptsList .optrow')].s
 function readOpts(){return [...document.querySelectorAll('#pOptsList .optrow')].map(r=>({name:r.querySelector('.o-name').value.trim(),usd:num(r.querySelector('.o-usd').value),en:r.querySelector('.o-en').value.trim(),price:num(r.querySelector('.o-price').value)})).filter(o=>o.name&&(o.usd>0||o.price>0))}
 function setOpts(list){$('pOptsList').textContent='';for(const o of list||[])addOptRow(o)}
 $('pOptAdd').addEventListener('click',()=>addOptRow());
-function resetForm(){setOpts([]);S.editing=null;S.keepImg='';$('pForm').reset();$('pFormTitle').textContent='إضافة منتج';$('pCancel').hidden=true;prevPrice()}
-function editProduct(p){S.editing=p.id;S.keepImg=p.image||'';$('pTitle').value=p.title||'';$('pCat').value=p.category;$('pDesc').value=p.desc||'';$('pTitleEn').value=p.titleEn||'';$('pDescEn').value=p.descEn||'';$('pUsd').value=p.usd||'';$('pManual').value=p.price||'';setOpts(p.options);$('pFormTitle').textContent='تعديل منتج';$('pCancel').hidden=false;prevPrice();$('pForm').scrollIntoView({behavior:'smooth',block:'start'})}
+function renderImgSlots(){S.imgs=S.imgs||[];const box=$('pImgs');if(!box)return;box.textContent='';
+ for(let i=0;i<5;i++){const has=!!S.imgs[i];const pv=h('div',{class:'imgslot'+(has?' on':'')});if(has)pv.append(h('img',{src:S.imgs[i],alt:''}));else pv.textContent='+';
+  const inp=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp',hidden:true,onchange:async e=>{const f=e.target.files[0];if(!f)return;try{S.imgs[i]=await fileToData(f,640,.74,S.settings.storeNameEn||'Jo Orders');renderImgSlots()}catch(x){setMsg($('pMsg'),'تعذّر قراءة الصورة.')}}});
+  pv.addEventListener('click',()=>inp.click());
+  box.append(h('div',{class:'imgcell'},pv,inp,has?h('button',{class:'btn danger sm',type:'button','aria-label':'حذف الصورة',text:'×',onclick:()=>{S.imgs[i]='';renderImgSlots()}}):null,h('small',{text:i===0?'الرئيسية':String(i+1)})))}}
+function resetForm(){setOpts([]);S.editing=null;S.imgs=[];renderImgSlots();$('pForm').reset();$('pFormTitle').textContent='إضافة منتج';$('pCancel').hidden=true;prevPrice()}
+function editProduct(p){S.editing=p.id;S.imgs=(Array.isArray(p.images)&&p.images.length?p.images:(p.image?[p.image]:[])).slice(0,5);renderImgSlots();$('pTitle').value=p.title||'';$('pCat').value=p.category;$('pDesc').value=p.desc||'';$('pTitleEn').value=p.titleEn||'';$('pDescEn').value=p.descEn||'';$('pUsd').value=p.usd||'';$('pManual').value=p.price||'';setOpts(p.options);$('pFormTitle').textContent='تعديل منتج';$('pCancel').hidden=false;prevPrice();$('pForm').scrollIntoView({behavior:'smooth',block:'start'})}
 async function saveProduct(e){e.preventDefault();const m=$('pMsg');setMsg(m,'');const btn=$('pSave');btn.disabled=true;
- try{let image=S.keepImg;const f=$('pImg').files[0];if(f)image=await fileToData(f,720,.78,S.settings.storeNameEn||'Jo Orders');
+ try{const images=(S.imgs||[]).filter(Boolean);const image=images[0]||'';if(images.join('').length>900000){setMsg(m,'الصور كبيرة بالمجموع. احذف صورة أو استخدم صور أصغر.');btn.disabled=false;return}
   if(badOpts()){setMsg(m,'في خيار بدون سعر. اكتب سعر تيمو بالدولار أو سعر البيع لكل خيار.');btn.disabled=false;return}
   const old=S.products.find(x=>x.id===S.editing);
-  const data={title:$('pTitle').value.trim(),titleEn:$('pTitleEn').value.trim(),desc:$('pDesc').value.trim(),descEn:$('pDescEn').value.trim(),category:$('pCat').value,usd:num($('pUsd').value),price:num($('pManual').value),options:readOpts(),image:image||'',active:old?old.active!==false:true,createdAt:old?(old.createdAt||Date.now()):Date.now()};
+  const data={title:$('pTitle').value.trim(),titleEn:$('pTitleEn').value.trim(),desc:$('pDesc').value.trim(),descEn:$('pDescEn').value.trim(),category:$('pCat').value,usd:num($('pUsd').value),price:num($('pManual').value),options:readOpts(),image:image,images:images,active:old?old.active!==false:true,createdAt:old?(old.createdAt||Date.now()):Date.now()};
   const id=S.editing||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
   await S.fb.setDoc(S.fb.doc('products',id),data);resetForm();setMsg(m,'تم حفظ المنتج.',true)}catch(err){setMsg(m,'تعذّر حفظ المنتج. تأكد من تسجيل الدخول بإيميل الأدمن.')}
  btn.disabled=false}
@@ -750,7 +765,7 @@ async function boot(){
  document.addEventListener('click',e=>{if(!$('acct').contains(e.target))$('menu').hidden=true});
  $('mProfile').onclick=openProfile;$('mOrders').onclick=()=>{openProfile();$('myOrders').scrollIntoView({behavior:'smooth'})};
  $('mOut').onclick=()=>{$('menu').hidden=true;S.fb.signOut(S.fb.auth)};
- $('mAdmin').onclick=()=>{$('menu').hidden=true;$('admin').hidden=false;fillCatSelect();fillSettings();prevPrice()};
+ $('mAdmin').onclick=()=>{$('menu').hidden=true;$('admin').hidden=false;fillCatSelect();fillSettings();prevPrice();renderImgSlots()};
  $('profileClose').onclick=()=>{$('profile').hidden=true};$('adminClose').onclick=()=>{$('admin').hidden=true};
  $('prForm').addEventListener('submit',saveProfile);$('prPhotoIn').addEventListener('change',pickPhoto);$('prDel').onclick=delMyData;
  $('tProducts').onclick=()=>showTab('tProducts');$('tOrders').onclick=()=>showTab('tOrders');$('tMsgs').onclick=()=>showTab('tMsgs');$('tStats').onclick=()=>{showTab('tStats');loadStats()};$('stRefresh').onclick=loadStats;$('admAdd').onclick=addAdmin;$('tSettings').onclick=()=>showTab('tSettings');$('tMembers').onclick=()=>showTab('tMembers');$('tRevs').onclick=()=>showTab('tRevs');
