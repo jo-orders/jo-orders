@@ -116,15 +116,29 @@ textarea{min-height:80px;resize:vertical}
 .sec>.sub{color:var(--mute);margin:0 0 18px;max-width:62ch}
 .about{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:stretch}
 .about .txt{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
-.adbar{background:linear-gradient(90deg,#007a3d,#0a5c32);color:#fff;overflow:hidden;white-space:nowrap;direction:ltr;border-bottom:2px solid var(--gold);font-weight:700}
+.adbar{background:#000;color:#fff;overflow:hidden;white-space:nowrap;direction:ltr;border-bottom:1px solid var(--line);font-weight:700}
+:root[data-theme="light"] .adbar{background:#fff;color:#000}
 .adbar[hidden]{display:none}
 .adtrack{display:inline-flex;gap:60px;padding:10px 0;animation:adm 22s linear infinite;will-change:transform}
 .adbar:hover .adtrack{animation-play-state:paused}
 .adit{display:inline-flex;align-items:center;gap:12px;font-size:16px}
-.adcode{background:var(--gold);color:var(--gold-ink);border-radius:8px;padding:2px 12px;letter-spacing:1px;animation:adp 1.4s ease-in-out infinite}
+.adcode{background:#fff;color:#000;border:1px solid currentColor;border-radius:8px;padding:2px 12px;letter-spacing:1px;animation:adp 1.4s ease-in-out infinite}
 @keyframes adm{to{transform:translateX(-50%)}}
 @keyframes adp{50%{transform:scale(1.1)}}
+:root[data-theme="light"] .adcode{background:#000;color:#fff}
 @media (prefers-reduced-motion:reduce){.adtrack{animation:none}}
+#split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;direction:ltr}
+html[dir="rtl"] #split>*{direction:rtl}html[dir="ltr"] #split>*{direction:ltr}
+#split>#feedback{grid-column:2;padding:0}
+#split>#vidSec{grid-column:1;padding:0}
+#split #vidSec .vbox{max-width:none}
+#feedback h2{font-size:clamp(18px,2.5vw,22px)}
+#feedback .sub{font-size:13px;margin:2px 0 8px}
+#feedback .pdbox{padding:12px;gap:8px}
+#feedback input,#feedback select,#feedback textarea{padding:8px 10px;font-size:14px}
+#feedback textarea{min-height:64px}
+#feedback .btn{min-height:38px;padding:6px 12px;font-size:14px}
+@media (max-width:860px){#split{grid-template-columns:1fr}#split>#feedback,#split>#vidSec{grid-column:1}}
 #vidSec .vbox{position:relative;width:100%;max-width:860px;margin:0 auto;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:var(--shadow)}
 #vidSec iframe,#vidSec video{position:absolute;inset:0;width:100%;height:100%;border:0}
 .about .txt p{margin:12px 0 0;color:var(--ink);font-size:21px;font-weight:600;line-height:1.8}
@@ -163,7 +177,7 @@ textarea{min-height:80px;resize:vertical}
 .card .d{color:var(--mute);font-size:14px;flex:1}
 .en{display:block;font-size:.8em;font-weight:500;color:var(--mute);font-family:var(--fb)}
 .crow2{display:flex;gap:8px}.crow2 .btn{flex:1;padding-inline:8px}
-.pview #feedback,.pview .hero,.pview #adBar,.pview #vidSec,.pview #about,.pview #how,.pview #pay,.pview .catbar,.pview #sections,.pview #empty,.pview #loading{display:none!important}
+.pview #split,.pview #feedback,.pview .hero,.pview #adBar,.pview #vidSec,.pview #about,.pview #how,.pview #pay,.pview .catbar,.pview #sections,.pview #empty,.pview #loading{display:none!important}
 .pdpage{margin:22px 0 0}
 .pdgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
 @media (max-width:760px){.pdgrid{grid-template-columns:1fr}}
@@ -211,7 +225,6 @@ textarea{min-height:80px;resize:vertical}
     </div>
   </div></section>
 
-  <section class="sec" id="vidSec" hidden><h2 id="vidT"></h2><div class="vbox" id="vidBox"></div></section>
   <section class="sec" id="about">
     <h2 data-i18n="aboutTitle">عن جو أوردرز</h2>
     <p class="sub" data-i18n="aboutLead">وسيط طلبات بالأردن</p>
@@ -250,6 +263,8 @@ textarea{min-height:80px;resize:vertical}
   <div class="empty" id="empty" data-i18n="empty" hidden>ما في منتجات بهذا التصنيف حاليًا.</div>
   <div class="empty" id="loading" data-i18n="loading">جاري تحميل المنتجات…</div>
 
+  <div id="split">
+  <section class="sec" id="vidSec" hidden><h2 id="vidT"></h2><div class="vbox" id="vidBox"></div></section>
   <section class="sec" id="feedback">
     <h2 data-i18n="fbTitle">الشكاوى والاقتراحات</h2>
     <p class="sub" data-i18n="fbSub"></p>
@@ -261,6 +276,7 @@ textarea{min-height:80px;resize:vertical}
       <div class="msg" id="fbMsgOut" role="status"></div>
     </form>
   </section>
+  </div>
 
   <section class="contact" id="contact"><h2 data-i18n="cTitle">تواصل معنا</h2><p data-i18n="cText">عندك سؤال عن منتج أو طلب؟ راسلنا على واتساب.</p><div class="crow"><a class="btn gold" id="cWa" href="#" target="_blank" rel="noopener" data-i18n="cBtn">راسلنا على واتساب</a><span class="cnum" id="cNum" dir="ltr"></span></div>
     <form class="cform" id="cForm"><label><span data-i18n="cfName"></span><input id="cfN" autocomplete="name" required></label><label><span data-i18n="cfMsg"></span><textarea id="cfM" required></textarea></label><button class="btn gold" type="submit" data-i18n="cfSend"></button></form></section>
@@ -898,9 +914,15 @@ const SITE_HERO=[['heroTitle','العنوان الكبير',1],['heroSub','ال�
 const SITE_HOW=[['howTitle','العنوان',0],['s1','الخطوة 1',0],['s1d','تفصيل الخطوة 1',1],['s2','الخطوة 2',1],['s3','الخطوة 3',0]];
 const SITE_ABOUT=[['aboutTitle','العنوان',0],['aboutLead','الجملة تحت العنوان',1],['aboutP1','الفقرة الأولى',1],['aboutP2','الفقرة الثانية',1],['f1t','الميزة 1: العنوان',0],['f1d','الميزة 1: الوصف',1],['f2t','الميزة 2: العنوان',0],['f2d','الميزة 2: الوصف',1],['f3t','الميزة 3: العنوان',0],['f3d','الميزة 3: الوصف',1]];
 const effText=(lang,k)=>{const o=S.settings.texts&&S.settings.texts[lang];return o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:I18N[lang][k]};
+async function trAr(text){const src=text.replace(/جو أوردرز/g,'Jo Orders').trim();if(!src)return '';const parts=src.split(/(?<=[.!؟?\n])\s+/),chunks=[];let cur='';for(const p of parts){if((cur+' '+p).length>420&&cur){chunks.push(cur);cur=p}else cur=cur?cur+' '+p:p}if(cur)chunks.push(cur);
+ const out=[];for(const c of chunks){const r=await fetch('https://api.mymemory.translated.net/get?langpair=ar|en&q='+encodeURIComponent(c.slice(0,480)));const j=await r.json();const tx=j&&j.responseData&&j.responseData.translatedText;if(!tx||/QUERY LENGTH|MYMEMORY WARNING/i.test(tx))throw new Error('tr');out.push(tx)}
+ return out.join(' ').replace(/\bJoe? ?Orders?\b/gi,'Jo Orders')}
+function autoTr(ar,en){if(!ar||!en||ar.dataset.tr)return;ar.dataset.tr='1';let tm=0,seq=0;
+ en.addEventListener('input',e=>{if(e.isTrusted)en.dataset.man=en.value.trim()?'1':''});
+ ar.addEventListener('input',()=>{clearTimeout(tm);if(en.dataset.man==='1')return;tm=setTimeout(async()=>{const my=++seq;en.style.opacity='.55';try{const v=await trAr(ar.value);if(my===seq&&en.dataset.man!=='1'){en.value=v;en.dispatchEvent(new Event('input',{bubbles:true}))}}catch(e){}en.style.opacity=''},900)})}
 function siteRows(box,list){box.textContent='';for(const [k,l,big] of list){const mk=lang=>{const e=h(big?'textarea':'input',{id:'st-'+lang+'-'+k,dir:lang==='en'?'ltr':'rtl'});if(big)e.style.minHeight='70px';e.value=effText(lang,k)||'';return e};
- box.append(h('div',{class:'cols'},h('label',null,l+' (عربي)',mk('ar')),h('label',null,l+' (إنجليزي)',mk('en'))))}}
-function fillSite(){const s=S.settings;$('siLogoShow').checked=s.logoShow!==false;$('siSide').value=s.logoSide==='left'?'left':'right';$('siSize').value=Math.max(80,Math.min(420,num(s.logoSize)||230));$('siSizeV').textContent=$('siSize').value;$('siLogoShowM').checked=s.logoShowM!==false;$('siPosM').value=s.logoPosM==='bottom'?'bottom':'top';$('siSizeM').value=Math.max(60,Math.min(300,num(s.logoSizeM)||150));$('siSizeMV').textContent=$('siSizeM').value;$('siHideHowM').checked=!!s.hideHowM;$('siHideAboutM').checked=!!s.hideAboutM;$('siHideHow').checked=!!s.hideHow;$('siHideAbout').checked=!!s.hideAbout;$('siAdOn').checked=!!s.adOn;$('siAdAr').value=s.adAr||'';$('siAdEn').value=s.adEn||'';$('siAdCode').value=s.adCode||'';$('siVidOn').checked=!!s.vidOn;$('siVidUrl').value=s.vidUrl||'';$('siVidAr').value=s.vidAr||'';$('siVidEn').value=s.vidEn||'';siteRows($('siHero'),SITE_HERO);siteRows($('siHow'),SITE_HOW);siteRows($('siAbout'),SITE_ABOUT);setMsg($('siMsg'),'');initPreview()}
+ box.append(h('div',{class:'cols'},h('label',null,l+' (عربي)',mk('ar')),h('label',null,l+' (إنجليزي — بيترجم لحاله)',mk('en'))));autoTr($('st-ar-'+k),$('st-en-'+k))}}
+function fillSite(){const s=S.settings;$('siLogoShow').checked=s.logoShow!==false;$('siSide').value=s.logoSide==='left'?'left':'right';$('siSize').value=Math.max(80,Math.min(420,num(s.logoSize)||230));$('siSizeV').textContent=$('siSize').value;$('siLogoShowM').checked=s.logoShowM!==false;$('siPosM').value=s.logoPosM==='bottom'?'bottom':'top';$('siSizeM').value=Math.max(60,Math.min(300,num(s.logoSizeM)||150));$('siSizeMV').textContent=$('siSizeM').value;$('siHideHowM').checked=!!s.hideHowM;$('siHideAboutM').checked=!!s.hideAboutM;$('siHideHow').checked=!!s.hideHow;$('siHideAbout').checked=!!s.hideAbout;$('siAdOn').checked=!!s.adOn;$('siAdAr').value=s.adAr||'';$('siAdEn').value=s.adEn||'';$('siAdCode').value=s.adCode||'';$('siVidOn').checked=!!s.vidOn;$('siVidUrl').value=s.vidUrl||'';$('siVidAr').value=s.vidAr||'';$('siVidEn').value=s.vidEn||'';autoTr($('siAdAr'),$('siAdEn'));autoTr($('siVidAr'),$('siVidEn'));siteRows($('siHero'),SITE_HERO);siteRows($('siHow'),SITE_HOW);siteRows($('siAbout'),SITE_ABOUT);setMsg($('siMsg'),'');initPreview()}
 async function saveSite(e){e.preventDefault();const m=$('siMsg');setMsg(m,'');
  const texts={ar:{},en:{}};for(const lang of ['ar','en'])for(const [k] of [...SITE_HERO,...SITE_HOW,...SITE_ABOUT]){const v=$('st-'+lang+'-'+k).value.trim();if(v!==I18N[lang][k])texts[lang][k]=v}
  const d={logoShow:$('siLogoShow').checked,logoSide:$('siSide').value,logoSize:num($('siSize').value),hideHow:$('siHideHow').checked,hideAbout:$('siHideAbout').checked,logoShowM:$('siLogoShowM').checked,logoPosM:$('siPosM').value,logoSizeM:num($('siSizeM').value),hideHowM:$('siHideHowM').checked,hideAboutM:$('siHideAboutM').checked,...adVid(),texts};
