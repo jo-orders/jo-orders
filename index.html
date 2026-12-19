@@ -325,6 +325,7 @@ textarea{min-height:80px;resize:vertical}
     <button class="tab" role="tab" id="tMsgs" aria-selected="false" type="button">الرسائل <span class="pill new" id="msgCount">0</span></button>
     <button class="tab" role="tab" id="tOrders" aria-selected="false" type="button">الطلبات <span class="pill new" id="newCount">0</span></button>
     <button class="tab" role="tab" id="tMembers" aria-selected="false" type="button">المسجّلين <span class="pill" id="memCount">0</span></button>
+    <button class="tab" role="tab" id="tRevs" aria-selected="false" type="button">تقييمات العملاء <span class="pill new" id="rvCount">0</span></button>
     <button class="tab" role="tab" id="tStats" aria-selected="false" type="button">الإحصائيات</button>
     <button class="tab" role="tab" id="tSettings" aria-selected="false" type="button">الإعدادات</button>
     </div></div>
@@ -360,6 +361,7 @@ textarea{min-height:80px;resize:vertical}
     <section class="panel" id="pMsgs" hidden><div id="mList" style="display:grid;gap:10px"></div></section>
     <section class="panel" id="pOrders" hidden><div id="oList" style="display:grid;gap:10px"></div></section>
     <section class="panel" id="pMembers" hidden><div id="memList" style="display:grid;gap:10px"></div></section>
+    <section class="panel" id="pRevs" hidden><div id="rvList" style="display:grid;gap:10px"></div></section>
     <section class="panel" id="pStats" hidden>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="box" style="text-align:center"><div style="color:var(--mute);font-size:14px">عدد الزيارات</div><div id="stVisits" style="font-size:34px;font-weight:700">–</div></div>
@@ -432,6 +434,8 @@ Object.assign(I18N.ar,{lgText:'سجّل دخولك بالإيميل وكلمة �
 Object.assign(I18N.en,{lgText:'Sign in with your email and password, or with Google, before adding items to the cart.',lgEmail:'Email',lgPass:'Password',lgIn:'Sign in',lgUp:'Create new account',lgOr:'or',errCred:'Wrong email or password.',errUsed:'This email is already registered. Press Sign in.',errWeak:'Weak password, use at least 6 characters.',prCountry:'Country',lgGoogle:'Continue with Google',lgForgot:'Forgot password?',lgNeedEmail:'Type your email above first.',lgSent:'A password reset link was sent to your email.'});
 Object.assign(I18N.ar,{rvTitle:'تقييمات المنتج',rvNone:'ما في تقييمات لهذا المنتج بعد.',rvOnly:'التقييم متاح للزبائن اللي استلموا هذا المنتج.',rvComment:'اكتب تعليقك (اختياري)',rvSend:'أرسل التقييم',rvUpdate:'حدّث تقييمك',rvThanks:'شكرًا، انحفظ تقييمك.',rvErr:'تعذّر حفظ التقييم. حاول مرة ثانية.',rvPick:'اختر عدد النجوم أول.',rvAnon:'زبون',rvYour:'قيّم هذا المنتج'});
 Object.assign(I18N.en,{rvTitle:'Product reviews',rvNone:'No reviews for this product yet.',rvOnly:'Only customers who received this product can review it.',rvComment:'Write your comment (optional)',rvSend:'Submit review',rvUpdate:'Update your review',rvThanks:'Thank you, your review was saved.',rvErr:'Could not save the review. Try again.',rvPick:'Choose the number of stars first.',rvAnon:'Customer',rvYour:'Rate this product'});
+Object.assign(I18N.ar,{rvThanks:'شكرًا، وصل تقييمك وبيظهر بعد موافقة الإدارة.',rvLogin:'سجّل دخولك لتقييم المنتج',rvPending:'تقييمك بانتظار موافقة الإدارة.'});
+Object.assign(I18N.en,{rvThanks:'Thank you, your review was received and will appear after approval.',rvLogin:'Sign in to review this product',rvPending:'Your review is awaiting approval.'});
 let LANG='ar';try{const l=localStorage.getItem('jo-lang');if(l==='en'||l==='ar')LANG=l}catch(e){}
 const t=k=>I18N[LANG][k];
 const S={settings:{...DEF},products:[],cart:{},cat:'all',q:'',loaded:false,fb:null,admin:'',user:null,profile:{},isAdmin:false,orders:[],myOrders:[],editing:null,keepImg:'',delArm:0};
@@ -505,18 +509,19 @@ function reviewsBox(p){if(!S.fb)return h('span',{hidden:true});
  const box=h('div',{class:'pdbox',style:'display:grid;gap:10px;margin-top:18px'});
  box.append(h('h3',{text:t('rvTitle')}));
  if(list.length)box.append(h('div',{style:'color:var(--gold);font-size:20px'},stars(Math.round(avg)),h('span',{style:'color:var(--mute);font-size:14px',text:' '+avg.toFixed(1)+' ('+list.length+')'})));
- const ord=S.user&&deliveredFor(p),mine=S.user&&list.find(r=>r.uid===S.user.uid);
- if(ord){
+ box.append(h('div',{class:'pdlab',text:t('rvYour')}));
+ if(!S.user)box.append(h('button',{class:'btn alt',type:'button',text:t('rvLogin'),onclick:()=>needLogin(null)}));
+ else{
+  const mine=(S.myRev||[]).find(r=>r.pid===p.id);
   if(!PD.rv||PD.rv.pid!==p.id)PD.rv={pid:p.id,r:mine?mine.rating:0,c:mine?(mine.comment||''):''};const d=PD.rv;
-  box.append(h('div',{class:'pdlab',text:t('rvYour')}));
   const btns=[1,2,3,4,5].map(i=>h('button',{type:'button',class:'opt',style:'font-size:22px;padding:2px 10px;color:var(--gold)',onclick:()=>{d.r=i;paint()}}));
   const paint=()=>btns.forEach((b,i)=>{b.textContent=i<d.r?'★':'☆';b.setAttribute('aria-label',(i+1)+'/5');b.setAttribute('aria-pressed',String(i+1===d.r))});paint();
   const ta=h('textarea',{placeholder:t('rvComment'),maxlength:'1000'});ta.value=d.c;ta.addEventListener('input',()=>{d.c=ta.value});
   const msg=h('div',{class:'msg',role:'alert'});
   const send=h('button',{class:'btn gold',type:'button',text:mine?t('rvUpdate'):t('rvSend'),onclick:async()=>{if(!d.r){setMsg(msg,t('rvPick'));return}send.disabled=true;setMsg(msg,'');
-   try{await S.fb.setDoc(S.fb.doc('reviews',p.id+'_'+S.user.uid),{pid:p.id,uid:S.user.uid,orderId:ord.id,name:(((S.profile&&S.profile.name)||S.user.displayName||'').split(' ')[0])||t('rvAnon'),rating:d.r,comment:d.c.trim(),createdAt:mine&&mine.createdAt?mine.createdAt:Date.now()});toast(t('rvThanks'))}catch(e){setMsg(msg,t('rvErr'))}send.disabled=false}});
+   try{await S.fb.setDoc(S.fb.doc('reviews',p.id+'_'+S.user.uid),{pid:p.id,uid:S.user.uid,email:S.user.email||'',name:(((S.profile&&S.profile.name)||S.user.displayName||'').split(' ')[0])||t('rvAnon'),rating:d.r,comment:d.c.trim(),approved:false,createdAt:mine&&mine.createdAt?mine.createdAt:Date.now()});toast(t('rvThanks'))}catch(e){setMsg(msg,t('rvErr'))}send.disabled=false}});
+  if(mine&&!mine.approved)box.append(h('div',{class:'notice',text:t('rvPending')}));
   box.append(h('div',{class:'opts'},btns),ta,msg,send)}
- else box.append(h('div',{style:'color:var(--mute);font-size:14px',text:t('rvOnly')}));
  if(!list.length)box.append(h('div',{style:'color:var(--mute)',text:t('rvNone')}));
  for(const r of list)box.append(h('div',{style:'border-top:1px solid var(--line);padding-top:8px'},h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'},h('strong',{text:r.name||t('rvAnon')}),h('span',{style:'color:var(--gold)',text:stars(r.rating)}),h('small',{style:'color:var(--mute)',text:new Date(r.createdAt||0).toLocaleDateString('en-GB')}),(S.isAdmin||(S.user&&r.uid===S.user.uid))?h('button',{class:'btn danger sm',type:'button',text:t('del'),onclick:()=>S.fb.deleteDoc(S.fb.doc('reviews',r.id))}):null),r.comment?h('p',{style:'margin:4px 0 0;white-space:pre-line',text:r.comment}):null));
  return box}
@@ -636,7 +641,7 @@ function renderMyOrders(){const box=$('myOrders');box.textContent='';if(!S.myOrd
 async function signIn(){try{const p=new S.fb.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await S.fb.signInWithPopup(S.fb.auth,p)}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast(t('loginErr'))}}
 let unsubMy=null,unsubOrders=null;
 async function onUser(u){S.user=u;if(u)$('lgVeil').hidden=true;if(u&&S.pending!==undefined&&S.pending!==false&&S.pending!==null){const k=S.pending;S.pending=null;setTimeout(()=>addCart(k),0)}S.profile={};S.isOwner=!!(u&&S.admin&&u.email&&u.emailVerified&&u.email.toLowerCase()===S.admin.toLowerCase());S.isAdmin=S.isOwner;if(unsubAdm){unsubAdm();unsubAdm=null}
- if(unsubMsgs){unsubMsgs();unsubMsgs=null}S.msgs=[];if(unsubMem){unsubMem();unsubMem=null}if(unsubUsr){unsubUsr();unsubUsr=null}S.members=[];S.users=[];if(unsubMy){unsubMy();unsubMy=null}if(unsubOrders){unsubOrders();unsubOrders=null}S.myOrders=[];S.orders=[];
+ if(unsubMsgs){unsubMsgs();unsubMsgs=null}S.msgs=[];if(unsubMem){unsubMem();unsubMem=null}if(unsubUsr){unsubUsr();unsubUsr=null}S.members=[];S.users=[];if(unsubRev){unsubRev();unsubRev=null}if(unsubRevAll){unsubRevAll();unsubRevAll=null}S.myRev=[];S.revAll=[];if(unsubMy){unsubMy();unsubMy=null}if(unsubOrders){unsubOrders();unsubOrders=null}S.myOrders=[];S.orders=[];
  if(u){try{const s=await S.fb.getDoc(S.fb.doc('users',u.uid));if(s.exists())S.profile=s.data()}catch(e){}
   try{const m=await S.fb.getDoc(S.fb.doc('members',u.uid));if(!m.exists())await S.fb.setDoc(S.fb.doc('members',u.uid),{email:(u.email||'').toLowerCase(),name:u.displayName||'',createdAt:Date.now()})}catch(e){}
   try{if(!S.profile.email||!S.profile.createdAt){const pd={email:S.profile.email||u.email||'',name:S.profile.name||u.displayName||'',createdAt:S.profile.createdAt||Date.now()};await S.fb.setDoc(S.fb.doc('users',u.uid),pd,{merge:true});S.profile={...S.profile,...pd}}}catch(e){}
@@ -645,7 +650,8 @@ async function onUser(u){S.user=u;if(u)$('lgVeil').hidden=true;if(u&&S.pending!=
   unsubMy=S.fb.onSnapshot(S.fb.query(S.fb.col('orders'),S.fb.where('uid','==',u.uid)),snap=>{S.myOrders=snap.docs.map(d=>({id:d.id,...d.data()}));renderMyOrders();renderProduct()},()=>{});
   if(S.isAdmin)unsubMsgs=S.fb.onSnapshot(S.fb.col('messages'),snap=>{S.msgs=snap.docs.map(d=>({id:d.id,...d.data()}));renderMsgs()},()=>{});
   if(S.isAdmin)unsubOrders=S.fb.onSnapshot(S.fb.col('orders'),snap=>{S.orders=snap.docs.map(d=>({id:d.id,...d.data()}));renderOrders()},()=>{});
-  if(S.isAdmin){unsubMem=S.fb.onSnapshot(S.fb.col('members'),snap=>{S.memErr='';S.members=snap.docs.map(d=>({id:d.id,...d.data()}));renderMembers()},err=>{S.memErr=(err&&err.code)||'error';renderMembers()});unsubUsr=S.fb.onSnapshot(S.fb.col('users'),snap=>{S.usrErr='';S.users=snap.docs.map(d=>({id:d.id,...d.data()}));renderMembers()},err=>{S.usrErr=(err&&err.code)||'error';renderMembers()})}}
+  unsubRev=S.fb.onSnapshot(S.fb.query(S.fb.col('reviews'),S.fb.where('uid','==',u.uid)),snap=>{S.myRev=snap.docs.map(d=>({id:d.id,...d.data()}));renderProduct()},()=>{});
+  if(S.isAdmin){unsubRevAll=S.fb.onSnapshot(S.fb.col('reviews'),snap=>{S.revAll=snap.docs.map(d=>({id:d.id,...d.data()}));renderRevs()},()=>{});unsubMem=S.fb.onSnapshot(S.fb.col('members'),snap=>{S.memErr='';S.members=snap.docs.map(d=>({id:d.id,...d.data()}));renderMembers()},err=>{S.memErr=(err&&err.code)||'error';renderMembers()});unsubUsr=S.fb.onSnapshot(S.fb.col('users'),snap=>{S.usrErr='';S.users=snap.docs.map(d=>({id:d.id,...d.data()}));renderMembers()},err=>{S.usrErr=(err&&err.code)||'error';renderMembers()})}}
  renderAcct();renderProduct()}
 
 /* ---------- admin ---------- */
@@ -656,7 +662,7 @@ async function addAdmin(){const m=$('admMsg'),e=$('admEmail').value.trim().toLow
  try{await S.fb.setDoc(S.fb.doc('admins',e),{addedAt:Date.now()});$('admEmail').value='';m.textContent='تمت إضافة المشرف'}catch(x){m.textContent='تعذّرت الإضافة. تأكد من تحديث القواعد.'}}
 async function recordVisit(){try{let v=localStorage.getItem('joVid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^a-zA-Z0-9-]/g,'');localStorage.setItem('joVid',v)}
  if(localStorage.getItem('joVisited')==='1')return;await S.fb.setDoc(S.fb.doc('visitors',v),{t:Date.now()});localStorage.setItem('joVisited','1')}catch(e){}}
-function showTab(k){$('admMenu').hidden=true;$('tMenu').setAttribute('aria-expanded','false');for(const [a,b] of [['tProducts','pProducts'],['tStats','pStats'],['tMsgs','pMsgs'],['tOrders','pOrders'],['tMembers','pMembers'],['tSettings','pSettings']]){$(a).setAttribute('aria-selected',String(a===k));$(b).hidden=(a!==k)}}
+function showTab(k){$('admMenu').hidden=true;$('tMenu').setAttribute('aria-expanded','false');for(const [a,b] of [['tProducts','pProducts'],['tStats','pStats'],['tMsgs','pMsgs'],['tOrders','pOrders'],['tMembers','pMembers'],['tRevs','pRevs'],['tSettings','pSettings']]){$(a).setAttribute('aria-selected',String(a===k));$(b).hidden=(a!==k)}}
 function fillCatSelect(){const sel=$('pCat'),cur=sel.value;sel.textContent='';for(const c of cats())sel.append(h('option',{value:c.ar,text:c.ar}));if(cur)sel.value=cur}
 function fillSettings(){const s=S.settings;$('sName').value=s.storeName||'';$('sNameEn').value=s.storeNameEn||'';$('sWa').value=s.whatsapp||'';$('sRate').value=s.usdToJod;$('sZones').value=zones().map(z=>z.ar+' | '+z.price+' | '+(z.en||'')).join('\n');$('sMargin').value=s.marginPct;$('sDep').value=s.depositPct;$('sHT').value=s.heroTitle||'';$('sHTEn').value=s.heroTitleEn||'';$('sHS').value=s.heroSub||'';$('sHSEn').value=s.heroSubEn||'';$('sDel').value=s.delivery||'';$('sDelEn').value=s.deliveryEn||'';$('sPay').value=s.payHow||'';$('sPayEn').value=s.payHowEn||'';$('sCats').value=cats().map(c=>c.ar+' | '+(c.en||'')).join('\n');$('sNotes').checked=s.showNotes!==false;$('sAddrReq').checked=s.addrRequired!==false}
 async function saveSettings(e){e.preventDefault();const m=$('sMsg');setMsg(m,'');
@@ -688,7 +694,7 @@ async function saveProduct(e){e.preventDefault();const m=$('pMsg');setMsg(m,'');
 function renderAdminProducts(){const box=$('pList');box.textContent='';if(!S.products.length){box.append(h('div',{class:'empty',text:'ما أضفت منتجات بعد. استخدم النموذج أعلاه.'}));return}
  for(const p of S.products.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)))box.append(h('div',{class:'row'},thumb(p,'th'),h('div',{},h('strong',{text:p.title}),' ',p.active===false?h('span',{class:'pill off',text:'مخفي'}):null,h('div',{style:'color:var(--mute);font-size:14px',text:p.category+(hasOpts(p)?' · '+p.options.length+' خيارات (من '+fmtAr(priceOf(p))+')':' · تيمو '+(p.usd||0)+'$ · بيعك '+fmtAr(priceOf(p)))})),
   h('div',{class:'acts'},h('button',{class:'btn alt sm',type:'button',text:'تعديل',onclick:()=>editProduct(p)}),h('button',{class:'btn alt sm',type:'button',text:p.active===false?'إظهار':'إخفاء',onclick:()=>S.fb.updateDoc(S.fb.doc('products',p.id),{active:p.active===false})}),h('button',{class:'btn danger sm',type:'button',text:p._c?'اضغط للتأكيد':'حذف',onclick:()=>{if(p._c){S.fb.deleteDoc(S.fb.doc('products',p.id))}else{p._c=1;renderAdminProducts();setTimeout(()=>{p._c=0;renderAdminProducts()},4000)}}}))))}
-let unsubMsgs=null,unsubAdm=null,unsubMem=null,unsubUsr=null;
+let unsubMsgs=null,unsubAdm=null,unsubMem=null,unsubUsr=null,unsubRev=null,unsubRevAll=null;
 function renderMsgs(){const box=$('mList');box.textContent='';const list=(S.msgs||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));$('msgCount').textContent=list.filter(m=>m.status==='new').length;
  if(!list.length){box.append(h('div',{class:'empty',text:'ما وصلت رسائل بعد.'}));return}
  for(const m of list){const isNew=m.status==='new';box.append(h('div',{class:'ord'},h('div',{class:'h'},h('strong',{text:({complaint:'شكوى',suggestion:'اقتراح',inquiry:'استفسار'}[m.kind]||m.kind)+' · '+m.name}),isNew?h('span',{class:'pill new',text:'جديدة'}):null),
@@ -714,6 +720,12 @@ function renderMembers(){const box=$('memList');box.textContent='';const us={},m
  for(const m of list)box.append(h('div',{class:'ord'},h('div',{class:'h'},h('strong',{text:m.name||m.email||m.id}),h('span',{class:'pill',text:m.createdAt?'سجّل '+new Date(m.createdAt).toLocaleDateString('en-GB'):'—'})),
   kv('الإيميل',m.loginEmail||m.email),kv('إيميل التواصل',m.email),kv('الهاتف',m.phone),kv('البلد',m.country),kv('المحافظة / المدينة',m.city),kv('العنوان',m.address),kv('تاريخ الميلاد',m.birth),
   h('div',{class:'acts'},h('button',{class:'btn alt sm',type:'button',text:'إرسال رابط تغيير كلمة السر',onclick:async()=>{const e=m.loginEmail||m.email;if(!e){toast('ما في إيميل');return}try{await S.fb.sendPasswordResetEmail(S.fb.auth,e);toast('انرسل الرابط لـ '+e)}catch(x){toast('تعذّر الإرسال')}}}))))}
+function renderRevs(){const box=$('rvList');if(!box)return;box.textContent='';const list=(S.revAll||[]).slice().sort((a,b)=>((a.approved?1:0)-(b.approved?1:0))||((b.createdAt||0)-(a.createdAt||0)));$('rvCount').textContent=list.filter(r=>!r.approved).length;
+ if(!list.length){box.append(h('div',{class:'empty',text:'ما وصلت تقييمات بعد.'}));return}
+ for(const r of list){const p=S.products.find(x=>x.id===r.pid);
+  box.append(h('div',{class:'ord'},h('div',{class:'h'},h('strong',{text:(r.name||'زبون')+(r.email?' · '+r.email:'')}),h('span',{class:'pill'+(r.approved?'':' new'),text:r.approved?'ظاهر للجميع':'بانتظار موافقتك'})),
+   h('div',{text:'قيّم المنتج: '+(p?p.title:r.pid)}),h('div',{style:'color:var(--gold);font-size:20px',text:stars(r.rating)}),r.comment?h('div',{style:'white-space:pre-line',text:r.comment}):null,h('div',{style:'color:var(--mute);font-size:14px',text:new Date(r.createdAt||0).toLocaleString('en-GB')}),
+   h('div',{class:'acts'},h('button',{class:'btn '+(r.approved?'alt':'gold')+' sm',type:'button',text:r.approved?'إخفاء':'موافقة وإظهار',onclick:()=>S.fb.updateDoc(S.fb.doc('reviews',r.id),{approved:!r.approved})}),h('button',{class:'btn danger sm',type:'button',text:r._c?'اضغط للتأكيد':'حذف',onclick:()=>{if(r._c)S.fb.deleteDoc(S.fb.doc('reviews',r.id));else{r._c=1;renderRevs();setTimeout(()=>{r._c=0;renderRevs()},3000)}}}))))}}
 
 /* ---------- boot ---------- */
 async function initFirebase(cfg){
@@ -723,7 +735,7 @@ async function initFirebase(cfg){
  S.fb={auth:au,db,GoogleAuthProvider:auth.GoogleAuthProvider,signInWithPopup:auth.signInWithPopup,signOut:auth.signOut,signInWithEmailAndPassword:auth.signInWithEmailAndPassword,createUserWithEmailAndPassword:auth.createUserWithEmailAndPassword,sendPasswordResetEmail:auth.sendPasswordResetEmail,getDoc:fs.getDoc,setDoc:fs.setDoc,updateDoc:fs.updateDoc,deleteDoc:fs.deleteDoc,onSnapshot:fs.onSnapshot,query:fs.query,where:fs.where,add:fs.addDoc,count:fs.getCountFromServer,doc:(c,id)=>fs.doc(db,c,id),col:c=>fs.collection(db,c)};
  S.admin=cfg.adminEmail||'';
  fs.onSnapshot(fs.doc(db,'settings','main'),s=>{if(s.exists()){S.settings={...DEF,...s.data()};fillCatSelect();fillSettings();applyLang()}},()=>{});
- fs.onSnapshot(fs.collection(db,'reviews'),snap=>{S.reviews=snap.docs.map(d=>({id:d.id,...d.data()}));renderProduct()},()=>{});
+ fs.onSnapshot(fs.query(fs.collection(db,'reviews'),fs.where('approved','==',true)),snap=>{S.reviews=snap.docs.map(d=>({id:d.id,...d.data()}));renderProduct()},()=>{});
  fs.onSnapshot(fs.collection(db,'products'),snap=>{S.loaded=true;S.products=snap.docs.map(d=>({id:d.id,...d.data()}));renderGrid();renderCart();renderAdminProducts()},()=>{S.loaded=true;renderGrid()});
  auth.onAuthStateChanged(au,onUser);
  $('acct').hidden=false;$('fbSite').hidden=false;recordVisit()}
@@ -741,7 +753,7 @@ async function boot(){
  $('mAdmin').onclick=()=>{$('menu').hidden=true;$('admin').hidden=false;fillCatSelect();fillSettings();prevPrice()};
  $('profileClose').onclick=()=>{$('profile').hidden=true};$('adminClose').onclick=()=>{$('admin').hidden=true};
  $('prForm').addEventListener('submit',saveProfile);$('prPhotoIn').addEventListener('change',pickPhoto);$('prDel').onclick=delMyData;
- $('tProducts').onclick=()=>showTab('tProducts');$('tOrders').onclick=()=>showTab('tOrders');$('tMsgs').onclick=()=>showTab('tMsgs');$('tStats').onclick=()=>{showTab('tStats');loadStats()};$('stRefresh').onclick=loadStats;$('admAdd').onclick=addAdmin;$('tSettings').onclick=()=>showTab('tSettings');$('tMembers').onclick=()=>showTab('tMembers');
+ $('tProducts').onclick=()=>showTab('tProducts');$('tOrders').onclick=()=>showTab('tOrders');$('tMsgs').onclick=()=>showTab('tMsgs');$('tStats').onclick=()=>{showTab('tStats');loadStats()};$('stRefresh').onclick=loadStats;$('admAdd').onclick=addAdmin;$('tSettings').onclick=()=>showTab('tSettings');$('tMembers').onclick=()=>showTab('tMembers');$('tRevs').onclick=()=>showTab('tRevs');
  $('tMenu').onclick=e=>{e.stopPropagation();const m=$('admMenu');m.hidden=!m.hidden;$('tMenu').setAttribute('aria-expanded',String(!m.hidden))};
  document.addEventListener('click',e=>{const m=$('admMenu');if(!m.hidden&&!m.contains(e.target)){m.hidden=true;$('tMenu').setAttribute('aria-expanded','false')}});
  $('pForm').addEventListener('submit',saveProduct);$('pCancel').onclick=resetForm;$('sForm').addEventListener('submit',saveSettings);
