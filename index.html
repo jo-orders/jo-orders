@@ -142,7 +142,7 @@ textarea{min-height:80px;resize:vertical}
 .pdprice{font-size:34px}
 .optlab{font-size:12px;color:var(--mute);font-weight:700}
 @media (max-width:640px){.optlab{display:none}}
-.optrow{display:grid;grid-template-columns:1.3fr .8fr 1fr 1fr auto;gap:6px;align-items:center}
+.optrow{display:grid;grid-template-columns:1.3fr .8fr 1fr 1fr .9fr auto;gap:6px;align-items:center}
 @media (max-width:640px){.optrow{grid-template-columns:1fr 1fr}}
 .cform2{display:grid;gap:10px}.fbrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:560px){.fbrow{grid-template-columns:1fr}}
 .nship{color:var(--mute);font-size:12px;margin-top:-4px}
@@ -291,6 +291,9 @@ textarea{min-height:80px;resize:vertical}
 .amenu .tab{text-align:start;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
 .lgf{display:grid;gap:10px;text-align:start}
 .lgsep{color:var(--mute);font-size:14px;text-align:center}
+.lbveil{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.93);display:grid;place-items:center}
+.lbveil img{max-width:94vw;max-height:88vh;object-fit:contain;border-radius:8px}
+.lbx{position:absolute;top:14px;inset-inline-end:14px}.lbn{position:absolute;top:50%;transform:translateY(-50%);font-size:24px;min-width:48px}
 .imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
 .imgcell{display:grid;gap:4px;justify-items:center;text-align:center;color:var(--mute);font-size:12px}
 .imgslot{width:90px;height:90px;border:1.5px dashed var(--line);border-radius:12px;display:grid;place-items:center;font-size:28px;color:var(--mute);cursor:pointer;overflow:hidden;background:var(--bg)}
@@ -354,7 +357,7 @@ textarea{min-height:80px;resize:vertical}
           <label>سعر البيع بالدينار (فارغ = يُحسب تلقائيًا)<input id="pManual" type="number" min="0" step="0.25" inputmode="decimal"></label>
         </div>
         <div class="pdlab">خيارات المنتج (مقاسات مثلًا)</div>
-        <div class="optrow optlab"><span>اسم الخيار</span><span>سعر تيمو بالدولار $</span><span>الاسم بالإنجليزي</span><span>سعر البيع بالدينار (اختياري)</span><span></span></div>
+        <div class="optrow optlab"><span>اسم الخيار</span><span>سعر تيمو بالدولار $</span><span>الاسم بالإنجليزي</span><span>سعر البيع بالدينار (اختياري)</span><span>الصورة المرتبطة</span><span></span></div>
         <div id="pOptsList" style="display:grid;gap:8px"></div>
         <button class="btn alt sm" id="pOptAdd" type="button">+ إضافة خيار</button>
         <div class="notice">كل خيار إله مربع: الاسم، سعر تيمو بالدولار، واختياريًا الاسم بالإنجليزي وسعر بيع يدوي. الزبون بيختار الخيار وسعره بيتغير لحاله، وبيتجاهل الموقع سعر تيمو والسعر اليدوي فوق.</div>
@@ -497,19 +500,29 @@ function renderProduct(){const box=$('pdPage');if(!PD.id){box.hidden=true;return
  const p=S.products.find(x=>x.id===PD.id&&x.active!==false);
  if(!p){box.append(back,h('div',{class:'empty',text:S.loaded?t('nf'):t('loading')}));return}
  if(!hasOpts(p))PD.oi=-1;else if(PD.oi<0||PD.oi>=p.options.length)PD.oi=0;
- const opt=PD.oi>=0?p.options[PD.oi]:null;const price=opt?optPrice(opt):priceOf(p);
+ const opt=PD.oi>=0?p.options[PD.oi]:null;if(PD.gi==null&&opt&&typeof opt.img==='number'&&opt.img>=0)PD.gi=opt.img;const price=opt?optPrice(opt):priceOf(p);
  document.title=(p.title||'')+' | '+(S.settings.storeNameEn||'Jo Orders');
  const info=h('div',{class:'pdinfo'});
  info.append(h('h1',null,...names(p)));
  info.append(h('div',{class:'price pdprice',text:fmt(price)}),h('small',{class:'nship',text:t('exShip')}));
- if(hasOpts(p)){info.append(h('div',{class:'pdlab',text:t('size')}));info.append(h('div',{class:'opts'},p.options.map((o,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(i===PD.oi),text:optName(o),onclick:()=>{PD.oi=i;renderProduct()}}))))}
+ if(hasOpts(p)){info.append(h('div',{class:'pdlab',text:t('size')}));info.append(h('div',{class:'opts'},p.options.map((o,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(i===PD.oi),text:optName(o),onclick:()=>{PD.oi=i;const im=o.img;if(typeof im==='number'&&im>=0)PD.gi=im;renderProduct()}}))))}
  info.append(h('button',{class:'btn gold',type:'button',text:t('add'),onclick:()=>addCart(opt?p.id+'#'+PD.oi:p.id)}));
  const d=pDesc(p);if(d)info.append(h('div',{class:'pdbox'},h('div',{class:'pdlab',text:t('descTitle')}),h('p',{class:'pddesc',text:d})));
  info.append(h('div',{class:'pdbox',style:'color:var(--mute);font-size:14px',text:t('foot')}));
  box.append(back,h('div',{class:'pdgrid'},gallery(p),info),reviewsBox(p))}
 const imgsOf=p=>{const a=(Array.isArray(p.images)?p.images:[]).filter(okImg);return a.length?a:(okImg(p.image)?[p.image]:[])};
-function gallery(p){const a=imgsOf(p);if(a.length<2)return thumb(p,'ph pdimg');if(PD.gi==null||PD.gi>=a.length)PD.gi=0;
- return h('div',{class:'gal'},thumb({...p,image:a[PD.gi]},'ph pdimg'),h('div',{class:'thumbs'},a.map((src,i)=>h('button',{type:'button','aria-pressed':String(i===PD.gi),'aria-label':String(i+1),onclick:()=>{PD.gi=i;renderProduct()}},h('img',{src,alt:''})))))}
+function openLightbox(a,i){let k=i||0;const v=h('div',{class:'lbveil',role:'dialog','aria-modal':'true'});const img=h('img',{alt:''});
+ const show=()=>{img.src=a[k]};const close=()=>{v.remove();document.removeEventListener('keydown',key)};
+ const go=d=>{k=(k+d+a.length)%a.length;show()};
+ const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1)};
+ v.append(img,h('button',{class:'btn alt lbx',type:'button','aria-label':t('close'),text:'✕',onclick:close}));
+ if(a.length>1)v.append(h('button',{class:'btn alt lbn',style:'left:10px',type:'button','aria-label':'prev',text:'‹',onclick:()=>go(-1)}),h('button',{class:'btn alt lbn',style:'right:10px',type:'button','aria-label':'next',text:'›',onclick:()=>go(1)}));
+ v.addEventListener('click',e=>{if(e.target===v)close()});document.addEventListener('keydown',key);show();document.body.append(v)}
+function gallery(p){const a=imgsOf(p);if(a.length<2)PD.gi=0;else if(PD.gi==null||PD.gi>=a.length)PD.gi=0;
+ const main=thumb({...p,image:a[PD.gi]||p.image},'ph pdimg');
+ if(a.length){main.style.cursor='zoom-in';main.setAttribute('role','button');main.tabIndex=0;main.setAttribute('aria-label','تكبير الصورة');const o=()=>openLightbox(a,PD.gi||0);main.addEventListener('click',o);main.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();o()}})}
+ if(a.length<2)return main;
+ return h('div',{class:'gal'},main,h('div',{class:'thumbs'},a.map((src,i)=>h('button',{type:'button','aria-pressed':String(i===PD.gi),'aria-label':String(i+1),onclick:()=>{PD.gi=i;renderProduct()}},h('img',{src,alt:''})))))}
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const pMatch=(p,i)=>i.pid?i.pid===p.id:(i.title===p.title||String(i.title||'').startsWith(p.title+' — '));
 const deliveredFor=p=>(S.myOrders||[]).find(o=>o.status==='delivered'&&(o.items||[]).some(i=>pMatch(p,i)));
@@ -529,11 +542,12 @@ function reviewsBox(p){if(!S.fb)return h('span',{hidden:true});
   const ta=h('textarea',{placeholder:t('rvComment'),maxlength:'1000'});ta.value=d.c;ta.addEventListener('input',()=>{d.c=ta.value});
   const msg=h('div',{class:'msg',role:'alert'});
   const send=h('button',{class:'btn gold',type:'button',text:mine?t('rvUpdate'):t('rvSend'),onclick:async()=>{if(!d.r){setMsg(msg,t('rvPick'));return}send.disabled=true;setMsg(msg,'');
-   try{await S.fb.setDoc(S.fb.doc('reviews',p.id+'_'+S.user.uid),{pid:p.id,uid:S.user.uid,email:S.user.email||'',name:(((S.profile&&S.profile.name)||S.user.displayName||'').split(' ')[0])||t('rvAnon'),rating:d.r,comment:d.c.trim(),approved:false,createdAt:mine&&mine.createdAt?mine.createdAt:Date.now()});toast(t('rvThanks'))}catch(e){setMsg(msg,t('rvErr'))}send.disabled=false}});
+   try{await S.fb.setDoc(S.fb.doc('reviews',p.id+'_'+S.user.uid),{pid:p.id,uid:S.user.uid,email:S.user.email||'',photo:(()=>{const ph=(S.profile&&S.profile.photo)||S.user.photoURL||'';return okImg(ph)&&ph.length<=40000?ph:''})(),name:(((S.profile&&S.profile.name)||S.user.displayName||'').split(' ')[0])||t('rvAnon'),rating:d.r,comment:d.c.trim(),approved:false,createdAt:mine&&mine.createdAt?mine.createdAt:Date.now()});toast(t('rvThanks'))}catch(e){setMsg(msg,t('rvErr'))}send.disabled=false}});
   if(mine&&!mine.approved)box.append(h('div',{class:'notice',text:t('rvPending')}));
   box.append(h('div',{class:'opts'},btns),ta,msg,send)}
  if(!list.length)box.append(h('div',{style:'color:var(--mute)',text:t('rvNone')}));
- for(const r of list)box.append(h('div',{style:'border-top:1px solid var(--line);padding-top:8px'},h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'},h('strong',{text:r.name||t('rvAnon')}),h('span',{style:'color:var(--gold)',text:stars(r.rating)}),h('small',{style:'color:var(--mute)',text:new Date(r.createdAt||0).toLocaleDateString('en-GB')}),(S.isAdmin||(S.user&&r.uid===S.user.uid))?h('button',{class:'btn danger sm',type:'button',text:t('del'),onclick:()=>S.fb.deleteDoc(S.fb.doc('reviews',r.id))}):null),r.comment?h('p',{style:'margin:4px 0 0;white-space:pre-line',text:r.comment}):null));
+ for(const r of list){const nm=r.name||t('rvAnon');const av=okImg(r.photo)?h('img',{src:r.photo,alt:'',style:'width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none'}):h('div',{'aria-hidden':'true',style:'width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;flex:none',text:(nm.trim()[0]||'?').toUpperCase()});
+  box.append(h('div',{style:'border-top:1px solid var(--line);padding-top:10px;display:flex;gap:10px;align-items:flex-start'},av,h('div',{style:'flex:1;min-width:0'},h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'},h('strong',{text:nm}),h('span',{style:'color:var(--gold)',text:stars(r.rating)}),h('small',{style:'color:var(--mute)',text:new Date(r.createdAt||0).toLocaleDateString('en-GB')}),(S.isAdmin||(S.user&&r.uid===S.user.uid))?h('button',{class:'btn danger sm',type:'button',text:t('del'),onclick:()=>S.fb.deleteDoc(S.fb.doc('reviews',r.id))}):null),r.comment?h('p',{style:'margin:4px 0 0;white-space:pre-line',text:r.comment}):null)))}
  return box}
 function renderGrid(){renderProduct();const box=$('sections');box.textContent='';const list=visible();$('loading').hidden=S.loaded;$('empty').hidden=!S.loaded||list.length>0;
  const names=cats().map(c=>c.ar);const extra=[...new Set(list.map(p=>p.category).filter(c=>c&&!names.includes(c)))];
@@ -680,15 +694,16 @@ async function saveSettings(e){e.preventDefault();const m=$('sMsg');setMsg(m,'')
  const s={storeName:$('sName').value.trim()||DEF.storeName,storeNameEn:$('sNameEn').value.trim(),whatsapp:$('sWa').value.replace(/\D/g,''),usdToJod:num($('sRate').value)||DEF.usdToJod,shipZonesV2:(()=>{const l=$('sZones').value.split('\n').map(x=>x.split('|').map(y=>y.trim())).filter(a=>a[0]).map(a=>({ar:a[0],price:num(a[1]),en:a[2]||''}));return l.length?l:DEFZONES})(),marginPct:num($('sMargin').value),depositPct:Math.min(100,num($('sDep').value)),heroTitle:$('sHT').value.trim(),heroTitleEn:$('sHTEn').value.trim(),heroSub:$('sHS').value.trim(),heroSubEn:$('sHSEn').value.trim(),delivery:$('sDel').value.trim()||DEF.delivery,deliveryEn:$('sDelEn').value.trim(),payHow:$('sPay').value.trim(),payHowEn:$('sPayEn').value.trim(),categories:cl.length?cl:DEFCATS,showNotes:$('sNotes').checked,addrRequired:$('sAddrReq').checked};
  try{await S.fb.setDoc(S.fb.doc('settings','main'),s);setMsg(m,'تم حفظ الإعدادات.',true)}catch(err){setMsg(m,'تعذّر الحفظ. تأكد أنك مسجّل بإيميل الأدمن وأن قواعد Firestore منشورة.')}}
 function prevPrice(){const usd=num($('pUsd').value),man=num($('pManual').value),s=S.settings;const cost=usd*s.usdToJod;const sell=man>0?man:calc(usd,s);const box=$('pPrev');box.textContent='';for(const [l,v] of [['التكلفة عليك',fmtAr(cost)],['سعر البيع',fmtAr(sell)],['ربحك',fmtAr(sell-cost)]])box.append(h('div',{},l,h('b',{text:v})))}
-function addOptRow(o){o=o||{};const row=h('div',{class:'optrow'},
+function addOptRow(o){o=o||{};const sel=h('select',{class:'o-img','aria-label':'الصورة المرتبطة'},h('option',{value:'-1',text:'بدون ربط'}),...[0,1,2,3,4].map(i=>h('option',{value:String(i),text:'صورة '+(i+1)})));sel.value=String(typeof o.img==='number'&&o.img>=0?o.img:-1);const row=h('div',{class:'optrow'},
  h('input',{class:'o-name',placeholder:'اسم الخيار (مثلًا 60×30 سم)',value:o.name||''}),
  h('input',{class:'o-usd',type:'number',min:'0',step:'0.01',inputmode:'decimal',placeholder:'سعر تيمو $',value:o.usd||''}),
  h('input',{class:'o-en',dir:'ltr',placeholder:'English name',value:o.en||''}),
  h('input',{class:'o-price',type:'number',min:'0',step:'0.25',inputmode:'decimal',placeholder:'سعر بيع يدوي د.أ (اختياري)',value:o.price||''}),
+ sel,
  h('button',{class:'btn danger sm',type:'button','aria-label':'حذف الخيار',text:'×',onclick:()=>row.remove()}));
  $('pOptsList').append(row)}
 function badOpts(){return [...document.querySelectorAll('#pOptsList .optrow')].some(r=>r.querySelector('.o-name').value.trim()&&!(num(r.querySelector('.o-usd').value)>0||num(r.querySelector('.o-price').value)>0))}
-function readOpts(){return [...document.querySelectorAll('#pOptsList .optrow')].map(r=>({name:r.querySelector('.o-name').value.trim(),usd:num(r.querySelector('.o-usd').value),en:r.querySelector('.o-en').value.trim(),price:num(r.querySelector('.o-price').value)})).filter(o=>o.name&&(o.usd>0||o.price>0))}
+function readOpts(){return [...document.querySelectorAll('#pOptsList .optrow')].map(r=>({name:r.querySelector('.o-name').value.trim(),usd:num(r.querySelector('.o-usd').value),en:r.querySelector('.o-en').value.trim(),price:num(r.querySelector('.o-price').value),img:parseInt(r.querySelector('.o-img').value,10)})).filter(o=>o.name&&(o.usd>0||o.price>0))}
 function setOpts(list){$('pOptsList').textContent='';for(const o of list||[])addOptRow(o)}
 $('pOptAdd').addEventListener('click',()=>addOptRow());
 function renderImgSlots(){S.imgs=S.imgs||[];const box=$('pImgs');if(!box)return;box.textContent='';
@@ -699,10 +714,10 @@ function renderImgSlots(){S.imgs=S.imgs||[];const box=$('pImgs');if(!box)return;
 function resetForm(){setOpts([]);S.editing=null;S.imgs=[];renderImgSlots();$('pForm').reset();$('pFormTitle').textContent='إضافة منتج';$('pCancel').hidden=true;prevPrice()}
 function editProduct(p){S.editing=p.id;S.imgs=(Array.isArray(p.images)&&p.images.length?p.images:(p.image?[p.image]:[])).slice(0,5);renderImgSlots();$('pTitle').value=p.title||'';$('pCat').value=p.category;$('pDesc').value=p.desc||'';$('pTitleEn').value=p.titleEn||'';$('pDescEn').value=p.descEn||'';$('pUsd').value=p.usd||'';$('pManual').value=p.price||'';setOpts(p.options);$('pFormTitle').textContent='تعديل منتج';$('pCancel').hidden=false;prevPrice();$('pForm').scrollIntoView({behavior:'smooth',block:'start'})}
 async function saveProduct(e){e.preventDefault();const m=$('pMsg');setMsg(m,'');const btn=$('pSave');btn.disabled=true;
- try{const images=(S.imgs||[]).filter(Boolean);const image=images[0]||'';if(images.join('').length>900000){setMsg(m,'الصور كبيرة بالمجموع. احذف صورة أو استخدم صور أصغر.');btn.disabled=false;return}
+ try{const images=(S.imgs||[]).filter(Boolean);const image=images[0]||'';const imgMap={};let _k=0;(S.imgs||[]).forEach((x,i)=>{if(x)imgMap[i]=_k++});if(images.join('').length>900000){setMsg(m,'الصور كبيرة بالمجموع. احذف صورة أو استخدم صور أصغر.');btn.disabled=false;return}
   if(badOpts()){setMsg(m,'في خيار بدون سعر. اكتب سعر تيمو بالدولار أو سعر البيع لكل خيار.');btn.disabled=false;return}
   const old=S.products.find(x=>x.id===S.editing);
-  const data={title:$('pTitle').value.trim(),titleEn:$('pTitleEn').value.trim(),desc:$('pDesc').value.trim(),descEn:$('pDescEn').value.trim(),category:$('pCat').value,usd:num($('pUsd').value),price:num($('pManual').value),options:readOpts(),image:image,images:images,active:old?old.active!==false:true,createdAt:old?(old.createdAt||Date.now()):Date.now()};
+  const data={title:$('pTitle').value.trim(),titleEn:$('pTitleEn').value.trim(),desc:$('pDesc').value.trim(),descEn:$('pDescEn').value.trim(),category:$('pCat').value,usd:num($('pUsd').value),price:num($('pManual').value),options:readOpts().map(o=>({...o,img:o.img>=0&&imgMap[o.img]!=null?imgMap[o.img]:-1})),image:image,images:images,active:old?old.active!==false:true,createdAt:old?(old.createdAt||Date.now()):Date.now()};
   const id=S.editing||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
   await S.fb.setDoc(S.fb.doc('products',id),data);resetForm();setMsg(m,'تم حفظ المنتج.',true)}catch(err){setMsg(m,'تعذّر حفظ المنتج. تأكد من تسجيل الدخول بإيميل الأدمن.')}
  btn.disabled=false}
