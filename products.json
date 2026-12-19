@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "storeName": "جو أوردرز",
+    "storeNameEn": "Jo Orders",
+    "whatsapp": "962796421564",
+    "usdToJod": 0.71,
+    "shippingJod": 1.5,
+    "marginPct": 30,
+    "depositPct": 50,
+    "delivery": "مدة الطلب من 14 يوم وأكثر",
+    "deliveryEn": "Order time: 14 days or more",
+    "payHow": "",
+    "payHowEn": ""
+  },
+  "products": [
+    {"id":"p1","title":"منظّم أدراج قابل للتعديل","titleEn":"Adjustable drawer organizer","desc":"مثال: منظم بلاستيك يقسّم الدرج لخانات. استبدل هذا الوصف بوصفك.","descEn":"Example: a plastic organizer that splits a drawer into compartments.","category":"أدوات المطبخ","usd":3.4,"image":"","active":true},
+    {"id":"p2","title":"سماعات بلوتوث لاسلكية","titleEn":"Wireless Bluetooth earbuds","desc":"مثال: سماعة داخل الأذن مع علبة شحن.","descEn":"Example: in-ear earbuds with a charging case.","category":"إلكترونيات","usd":9.9,"image":"","active":true},
+    {"id":"p3","title":"حقيبة كتف صغيرة","titleEn":"Small shoulder bag","desc":"مثال: حقيبة يومية خفيفة بسحاب.","descEn":"Example: a light everyday bag with a zip.","category":"ملابس نسائية","usd":6.5,"image":"","active":true},
+    {"id":"p4","title":"ذراع تحكم للهاتف","titleEn":"Phone game controller","desc":"مثال: ملحق ألعاب يتثبت على الجوال.","descEn":"Example: a gaming grip that clips onto your phone.","category":"ألعاب وهوايات","usd":5.2,"image":"","active":true}
+  ]
+}

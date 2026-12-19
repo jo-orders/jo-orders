@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // الإيميل تحت هو إيميل الأدمن، نفس adminEmail بملف firebase-config.js
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'mohammedalnazer94@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return isOwner()
+        || (request.auth != null
+            && request.auth.token.email_verified == true
+            && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())));
+    }
+    match /admins/{e} {
+      allow read: if request.auth != null && (request.auth.token.email.lower() == e || isAdmin());
+      allow write: if isOwner();
+    }
+    match /visitors/{v} {
+      allow create: if v.size() >= 16 && v.size() <= 64 && request.resource.data.keys().hasOnly(['t']);
+      allow read: if isAdmin();
+    }
+    match /members/{uid} {
+      allow create: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+    }
+    match /settings/{d} { allow read: if true; allow write: if isAdmin(); }
+    match /products/{d} { allow read: if true; allow write: if isAdmin(); }
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+    match /messages/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'new'
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 2000;
+      allow read, update, delete: if isAdmin();
+    }
+    match /orders/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'new';
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+  }
+}
