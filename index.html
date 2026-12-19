@@ -119,14 +119,15 @@ textarea{min-height:80px;resize:vertical}
 .adbar{background:#fff;color:#000;overflow:hidden;white-space:nowrap;direction:ltr;border-bottom:1px solid var(--line);font-weight:700}
 :root[data-theme="light"] .adbar{background:#000;color:#fff}
 .adbar[hidden]{display:none}
-.adtrack{display:inline-flex;gap:60px;padding:10px 0;animation:adm 22s linear infinite;will-change:transform}
-.adbar:hover .adtrack{animation-play-state:paused}
-.adit{display:inline-flex;align-items:center;gap:12px;font-size:16px}
+.adbar{white-space:normal}
+.adtrack{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 16px;max-width:1100px;margin:0 auto}
+.adtx{flex:1;text-align:center;font-size:16px;animation:adf 2.6s ease-in-out infinite}
+.adbar .adcode{flex:none}
 .adcode{background:#000;color:#fff;border:1px solid currentColor;border-radius:8px;padding:2px 12px;letter-spacing:1px;animation:adp 1.4s ease-in-out infinite}
-@keyframes adm{to{transform:translateX(-50%)}}
+@keyframes adf{50%{opacity:.55;transform:translateY(-1px)}}
 @keyframes adp{50%{transform:scale(1.1)}}
 :root[data-theme="light"] .adcode{background:#fff;color:#000}
-@media (prefers-reduced-motion:reduce){.adtrack{animation:none}}
+@media (prefers-reduced-motion:reduce){.adtx,.adcode{animation:none}}
 #split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;direction:ltr}
 html[dir="rtl"] #split>*{direction:rtl}html[dir="ltr"] #split>*{direction:ltr}
 #split>#feedback{grid-column:2;padding:0}
@@ -933,7 +934,7 @@ function vidEmbed(u){u=String(u||'').trim();if(!/^https:\/\//i.test(u))return nu
  if(/\.(mp4|webm|ogg)(\?|$)/i.test(u))return h('video',{src:u,controls:true,playsinline:true,preload:'metadata'});return null}
 function applyAdVid(){const s=S.settings,en=LANG==='en';
  const txt=(en?(s.adEn||s.adAr):(s.adAr||s.adEn))||'',code=s.adCode||'';const ab=$('adBar');const on=!!s.adOn&&(txt||code);ab.hidden=!on;
- const sig=on?txt+'|'+code+'|'+LANG:'';if(ab.dataset.sig!==sig){ab.dataset.sig=sig;const tr=$('adTrack');tr.textContent='';if(on){const item=()=>{const it=h('span',{class:'adit'});if(txt)it.append(h('span',{text:'📢 '+txt}));if(code)it.append(h('span',{text:en?'Code:':'الكود:'}),h('span',{class:'adcode',text:code}));return it};for(let i=0;i<12;i++)tr.append(item())}}
+ const sig=on?txt+'|'+code+'|'+LANG:'';if(ab.dataset.sig!==sig){ab.dataset.sig=sig;const tr=$('adTrack');tr.textContent='';if(on){tr.append(h('span',{class:'adtx',text:txt?'📢 '+txt:'',dir:en?'ltr':'rtl'}));if(code)tr.append(h('span',{class:'adcode',text:(en?'Code: ':'الكود: ')+code}))}}
  const vs=$('vidSec'),want=!!s.vidOn&&!!s.vidUrl;const vsig=want?s.vidUrl:'';if(vs.dataset.sig!==vsig){vs.dataset.sig=vsig;$('vidBox').textContent='';if(want){const el=vidEmbed(s.vidUrl);if(el)$('vidBox').append(el);else vs.dataset.sig='x'}}
  vs.hidden=!(want&&$('vidBox').firstChild);const vt=(en?(s.vidEn||s.vidAr):(s.vidAr||s.vidEn))||'';$('vidT').textContent=vt;$('vidT').hidden=!vt}
 function applyLayout(){applyAdVid();const s=S.settings,r=document.documentElement,mob=window.matchMedia('(max-width:640px)').matches;
