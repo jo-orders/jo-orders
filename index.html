@@ -701,7 +701,12 @@ function openContact(msg,title){const p=$('ctPanel');p.textContent='';const w=St
  for(const o of opts){const a=h('a',{class:'btn gold',href:o.href,target:'_blank',rel:'noopener',style:'justify-content:flex-start;margin-top:8px'});if(o.svg)a.insertAdjacentHTML('beforeend',o.svg);a.append(o.name);p.append(a)}
  $('ctVeil').hidden=false}
 $('hdContact').addEventListener('click',()=>openContact());
-for(const e of document.querySelectorAll('.pm.live')){const go=()=>{const k=e.dataset.pay;const name=k==='CliQ'?'CliQ':t('pm4t');openContact(t('payMsg')+name,name+' — '+t('payGo'))};e.addEventListener('click',go);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}})}
+function openPay(k){const p=$('ctPanel');p.textContent='';const en=LANG==='en';const title=k==='CliQ'?'CliQ':t('pm4t');
+ p.append(h('header',null,h('strong',{text:title}),h('button',{class:'btn alt sm',type:'button',text:t('close'),onclick:()=>{$('ctVeil').hidden=true}})));
+ const box=(txt,num)=>h('div',{style:'display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-weight:700'},h('span',{text:txt}),num?h('span',{text:num,dir:'ltr'}):null);
+ if(k==='CliQ')p.append(box('CliQ','0796421564'));else{for(const n of ['Zain Cash','Orange Money'])p.append(box(n));p.append(box(en?'Number':'الرقم','0796421564'))}
+ $('ctVeil').hidden=false}
+for(const e of document.querySelectorAll('.pm.live')){const go=()=>openPay(e.dataset.pay);e.addEventListener('click',go);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}})}
 $('ctVeil').addEventListener('click',e=>{if(e.target===$('ctVeil'))$('ctVeil').hidden=true});
 function waIcons(){const b=$('cWa');if(b&&!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',WA_SVG)}
 function fbData(){const f=$('fbForm');if(!f.reportValidity())return null;return{kind:{c:'complaint',s:'suggestion',q:'inquiry'}[$('fbKind').value],name:$('fbName').value.trim(),phone:$('fbPhone').value.trim(),message:$('fbMsg').value.trim()}}
