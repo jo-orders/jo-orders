@@ -199,6 +199,7 @@ html[dir="rtl"] #split>*{direction:rtl}html[dir="ltr"] #split>*{direction:ltr}
 #rvHome .rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px}
 .legal p{margin:6px 0;line-height:1.8;font-size:14.5px}.legal h4{margin:12px 0 0}
 #how,#owner{display:none!important}
+.hero .trust{position:relative;margin:26px 0 0}.hero .trust div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff}.hero .trust span{color:rgba(255,255,255,.78)}
 .catbar[hidden]{display:none}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 @media (max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -259,9 +260,10 @@ html[dir="rtl"] #split>*{direction:rtl}html[dir="ltr"] #split>*{direction:ltr}
     <p id="heroSub" data-i18n="heroSub"></p>
     
     </div>
-  </div></section>
-
+  </div>
   <div class="trust" id="trust"><div data-k="pay" role="button" tabindex="0"><i>🔒</i><p style="margin:0"><b data-i18n="tr1t"></b><span data-i18n="tr1d"></span></p></div><div data-k="track" role="button" tabindex="0"><i>📦</i><p style="margin:0"><b data-i18n="tr2t"></b><span data-i18n="tr2d"></span></p></div><div data-k="refund" role="button" tabindex="0"><i>↩️</i><p style="margin:0"><b data-i18n="tr3t"></b><span data-i18n="tr3d"></span></p></div><div data-k="support" role="button" tabindex="0"><i>💬</i><p style="margin:0"><b data-i18n="tr4t"></b><span data-i18n="tr4d"></span></p></div></div>
+  </section>
+
   <section class="sec" id="rvHome" hidden><h2 data-i18n="rvHomeT"></h2><div class="rg" id="rvHomeG"></div></section>
   <section class="sec" id="owner"><h2 data-i18n="ownT"></h2><div class="ob"><img id="ownImg" alt="" hidden><b data-i18n="ownName"></b><p data-i18n="ownStory"></p></div></section>
   <section class="sec" id="about">
@@ -805,21 +807,24 @@ function openTrust(k){if(k==='support'){openContact();return}const m={pay:['tpPa
  if(k==='track')p.append(h('button',{class:'btn gold',type:'button',style:'margin-top:10px;width:100%',text:t('tpTrkBtn'),onclick:()=>window.open('./?track=1','_blank')}));
  $('ctVeil').hidden=false}
 for(const e of document.querySelectorAll('#trust [data-k]')){const go=()=>window.open('./?info='+e.dataset.k,'_blank');e.addEventListener('click',go);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}})}
-const ABT=/[?&]about=1/.test(location.search);const INF=new URLSearchParams(location.search).get('info');
-function renderInfoPage(){if(!INF)return;let v=$('inf');if(!v){v=h('div',{id:'inf',style:'position:fixed;inset:0;z-index:130;background:var(--bg);overflow:auto;padding:16px'});document.body.append(v)}
- v.textContent='';const en=LANG==='en';const m={pay:['tpPayT','tpPay'],track:['tpTrkT','tpTrk'],refund:['tpRefT','tpRef'],support:['tpSupT','tpSup']}[INF];if(!m)return;
+const ABT=/[?&]about=1/.test(location.search);
+const hdH=()=>{const e=document.querySelector('header.top');return e?Math.round(e.getBoundingClientRect().bottom):64};
+function pageMode(){if(S.pgInit)return;S.pgInit=1;$('logo').addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();location.href='./'},true);$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopImmediatePropagation();e.preventDefault();location.href='./?q='+encodeURIComponent($('q').value)}},true)}const INF=new URLSearchParams(location.search).get('info');
+function renderInfoPage(){if(!INF)return;let v=$('inf');if(!v){v=h('div',{id:'inf',style:'position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);overflow:auto;padding:20px 16px'});document.body.append(v)}
+ pageMode();v.style.top=hdH()+'px';v.textContent='';const en=LANG==='en';const m={pay:['tpPayT','tpPay'],track:['tpTrkT','tpTrk'],refund:['tpRefT','tpRef'],support:['tpSupT','tpSup']}[INF];if(!m)return;
  const w=h('div',{style:'max-width:680px;margin:0 auto;display:grid;gap:14px'});v.append(w);
  w.append(h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:10px'},h('h2',{text:t(m[0]),style:'margin:0'}),h('a',{class:'btn alt sm',href:'./',text:en?'Back to store':'رجوع للمتجر'})));
  const b=h('div',{class:'pdbox legal',style:'padding:20px'},t(m[1]).split('|').map(x=>h('p',{style:'font-size:16px',text:'• '+x})));w.append(b);
  if(INF==='track')w.append(h('a',{class:'btn gold',href:'./?track=1',text:t('tpTrkBtn')}));
  if(INF==='support'){const n=String(S.settings.whatsapp||'').replace(/\D/g,'');if(n){const a=h('a',{class:'btn gold',href:'https://wa.me/'+n,target:'_blank',rel:'noopener',style:'justify-content:flex-start'});a.insertAdjacentHTML('beforeend',WA_SVG);a.append('WhatsApp');w.append(a)}
   w.append(h('a',{class:'btn gold',href:'./?msg=1',style:'justify-content:flex-start'},en?'💬 Message us on the site':'💬 راسلنا عبر رسائل الموقع'))}}
-function renderAbout(){if(!ABT)return;let v=$('abt');if(!v){v=h('div',{id:'abt',style:'position:fixed;inset:0;z-index:130;background:var(--bg);overflow:auto;padding:16px'});document.body.append(v)}
- v.textContent='';const en=LANG==='en';const u=typeof S.settings.ownPhoto==='string'?S.settings.ownPhoto:DEFOWN;
- const w=h('div',{style:'max-width:680px;margin:0 auto;display:grid;gap:14px'});v.append(w);
- w.append(h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:10px'},h('h2',{text:t('ownT'),style:'margin:0'}),h('a',{class:'btn alt sm',href:'./',text:en?'Back to store':'رجوع للمتجر'})));
- const b=h('div',{class:'pdbox',style:'display:grid;gap:10px;padding:20px'});if(okImg(u))b.append(h('img',{src:u,alt:'',style:'width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid #007a3d;justify-self:center'}));
- b.append(h('b',{style:'font-size:22px;text-align:center',text:t('ownName')}),h('p',{style:'margin:0;line-height:1.9;font-size:17px;white-space:pre-line',text:t('ownStory')}));w.append(b)}
+function renderAbout(){if(!ABT)return;pageMode();let v=$('abt');if(!v){v=h('div',{id:'abt',style:'position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);overflow:auto;padding:20px 16px'});document.body.append(v)}
+ v.style.top=hdH()+'px';v.textContent='';const en=LANG==='en';const u=typeof S.settings.ownPhoto==='string'?S.settings.ownPhoto:DEFOWN;
+ const w=h('div',{style:'max-width:960px;margin:0 auto;display:grid;gap:18px'});v.append(w);
+ w.append(h('h2',{text:t('ownT'),style:'margin:0'}));
+ const row=h('div',{class:'pdbox',style:'display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;padding:24px'});
+ const side=h('div',{style:'flex:0 0 200px;display:grid;gap:10px;justify-items:center;margin-inline:auto'});if(okImg(u))side.append(h('img',{src:u,alt:'',style:'width:180px;height:180px;border-radius:50%;object-fit:cover;border:3px solid #007a3d'}));side.append(h('b',{style:'font-size:20px;text-align:center',text:t('ownName')}));
+ row.append(side,h('p',{style:'flex:1 1 320px;margin:0;line-height:1.95;font-size:17px;white-space:pre-line',text:t('ownStory')}));w.append(row)}
 function openOwner(){const p=$('ctPanel');p.textContent='';const u=typeof S.settings.ownPhoto==='string'?S.settings.ownPhoto:DEFOWN;
  p.append(h('header',null,h('strong',{text:t('ownT')}),h('button',{class:'btn alt sm',type:'button',text:t('close'),onclick:()=>{$('ctVeil').hidden=true}})));
  const b=h('div',{style:'display:grid;gap:8px;margin-top:8px'});if(okImg(u))b.append(h('img',{src:u,alt:'',style:'width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #007a3d;justify-self:center'}));
