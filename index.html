@@ -665,7 +665,7 @@ function card(p){
  const open=()=>window.open(pLink(p.id),'_blank','noopener');
  const ph=h('div',{style:'position:relative'},h('a',{href:pLink(p.id),target:'_blank',rel:'noopener',style:'display:block;text-decoration:none'},thumb(p,'ph')),favBtn(p.id));
  const h3=h('h3',null,h('a',{href:pLink(p.id),target:'_blank',rel:'noopener',style:'color:inherit;text-decoration:none'},...names(p)));
- const cb=h('button',{class:'cartic',type:'button','aria-label':t('add'),title:t('add'),onclick:()=>(hasOpts(p)||hasCols(p))?open():addCart(p.id)});cb.insertAdjacentHTML('beforeend',CART_SVG);
+ const cb=h('button',{class:'cartic',type:'button','aria-label':t('add'),title:t('add'),onclick:()=>(hasOpts(p)||hasCols(p))?quickAdd(p):addCart(p.id)});cb.insertAdjacentHTML('beforeend',CART_SVG);
  return h('article',{class:'card'},ph,h('div',{class:'body'},h3,h('div',{class:'cbot'},h('div',null,h('div',{class:'price',text:(hasOpts(p)||(hasCols(p)&&p.colors.some(hasPr))?t('from')+' ':'')+fmt(priceOf(p))}),h('small',{class:'nship',text:t('exShip')})),cb)))}
 let PD={id:new URLSearchParams(location.search).get('p'),oi:0};
 if(PD.id)document.body.classList.add('pview');
@@ -754,6 +754,15 @@ function needLogin(key){S.pending=key;const p=$('lgPanel');p.textContent='';
    g));
  $('lgVeil').hidden=false}
 $('lgVeil').addEventListener('click',e=>{if(e.target===$('lgVeil')){S.pending=null;$('lgVeil').hidden=true}});
+function quickAdd(p){const pn=$('ctPanel');pn.textContent='';let oi=0,ci=0;const en=LANG==='en';
+ pn.append(h('header',null,h('strong',{text:pTitle(p)}),h('button',{class:'btn alt sm',type:'button',text:t('close'),onclick:()=>{$('ctVeil').hidden=true}})));
+ const price=h('div',{class:'price',style:'margin-top:8px'});const body=h('div',{style:'display:grid;gap:8px'});pn.append(body,price);
+ const cur=()=>({p,opt:hasOpts(p)?p.options[oi]:null,col:hasCols(p)?p.colors[ci]:null});
+ const draw=()=>{body.textContent='';if(hasOpts(p)){body.append(h('div',{class:'pdlab',text:t('size')}),h('div',{class:'opts'},p.options.map((o,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(i===oi),text:optName(o),onclick:()=>{oi=i;draw()}}))))}
+  if(hasCols(p)){body.append(h('div',{class:'pdlab',text:en?'Color':'اللون'}),h('div',{class:'opts'},p.colors.map((c,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(i===ci),text:colName(c),onclick:()=>{ci=i;draw()}}))))}
+  price.textContent=fmt(itemPrice(cur()))};draw();
+ pn.append(h('button',{class:'btn gold',type:'button',style:'margin-top:10px;width:100%',text:t('add'),onclick:()=>{$('ctVeil').hidden=true;addCart((hasOpts(p)?p.id+'#'+oi:p.id)+(hasCols(p)?'~'+ci:''))}}));
+ $('ctVeil').hidden=false}
 function addCart(id){if(S.fb&&!S.user){needLogin(id);return}S.cart[id]=(S.cart[id]||0)+1;saveCart();openCart()}
 function chg(id,d){S.cart[id]=Math.max(0,(S.cart[id]||0)+d);if(!S.cart[id])delete S.cart[id];saveCart();renderCart()}
 function items(){const out=[];for(const key in S.cart){const [base,ci]=key.split('~');const [id,oi]=base.split('#');const p=S.products.find(x=>x.id===id);if(!p||!(S.cart[key]>0))continue;let opt=null,col=null;if(oi!=null){opt=hasOpts(p)?p.options[+oi]:null;if(!opt)continue}else if(hasOpts(p))continue;if(ci!=null){col=hasCols(p)?p.colors[+ci]:null;if(!col)continue}else if(hasCols(p))continue;out.push({key,p,opt,col,q:S.cart[key]})}return out}
