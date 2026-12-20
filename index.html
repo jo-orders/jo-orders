@@ -655,6 +655,7 @@ const optName=o=>'\u2066'+(LANG==='en'?(o.en||autoEn(o.name)):o.name)+'\u2069';
 const hasOpts=p=>Array.isArray(p.options)&&p.options.length>0;
 const hasCols=p=>Array.isArray(p.colors)&&p.colors.length>0;
 const colName=c=>'\u2066'+(LANG==='en'?(c.en||c.name):c.name)+'\u2069';
+const optLab=p=>/ملابس|clothing/i.test(p.category||'')?t('size'):(LANG==='en'?'Product':'المنتج');
 function priceOf(p){const cand=[...(hasOpts(p)?p.options.map(optPrice):[]),...(hasCols(p)?p.colors.filter(hasPr).map(optPrice):[])];if(cand.length)return Math.min(...cand);return p.price>0?p.price:calc(p.usd||0,S.settings)}
 function itemPrice(i){return i.opt?optPrice(i.opt):hasPr(i.col)?optPrice(i.col):priceOf(i.p)}
 function itemTitle(i,en){return (i.p.title)+(i.opt?' — '+i.opt.name:'')+(i.col?' — '+i.col.name:'')}
@@ -730,7 +731,7 @@ function renderProduct(){const box=$('pdPage');if(!PD.id){box.hidden=true;return
  const info=h('div',{class:'pdinfo'});
  info.append(h('div',{style:'display:flex;align-items:flex-start;justify-content:space-between;gap:10px'},h('h1',{style:'margin:0'},...names(p)),favBtn(p.id,'favb')));
  info.append(h('div',{class:'price pdprice',text:fmt(price)}),h('small',{class:'nship',text:t('exShip')}));
- if(hasOpts(p)){info.append(h('div',{class:'pdlab',text:t('size')}));info.append(h('div',{class:'opts'},p.options.map((o,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(i===PD.oi),text:optName(o),onclick:()=>{PD.oi=i;const im=o.img;if(typeof im==='number'&&im>=0)PD.gi=im;renderProduct()}}))))}
+ if(hasOpts(p)){info.append(h('div',{class:'pdlab',text:optLab(p)}));info.append(h('div',{class:'opts'},p.options.map((o,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(i===PD.oi),text:optName(o),onclick:()=>{PD.oi=i;const im=o.img;if(typeof im==='number'&&im>=0)PD.gi=im;renderProduct()}}))))}
  if(hasCols(p)){info.append(h('div',{class:'pdlab',text:LANG==='en'?'Color':'اللون'}));info.append(h('div',{class:'opts'},p.colors.map((c,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(i===PD.ci),text:colName(c),onclick:()=>{PD.ci=i;const im=c.img;if(typeof im==='number'&&im>=0)PD.gi=im;renderProduct()}}))))}
  if(/ملابس|clothing/i.test(p.category||''))info.append(h('button',{class:'btn alt sizeg',type:'button',text:'📏 '+(LANG==='en'?'Size guide':'دليل المقاسات'),onclick:openSizeGuide}));
  info.append(h('button',{class:'btn gold',type:'button',text:t('add'),onclick:()=>addCart((opt?p.id+'#'+PD.oi:p.id)+(hasCols(p)?'~'+PD.ci:''))}));
@@ -739,10 +740,20 @@ function renderProduct(){const box=$('pdPage');if(!PD.id){box.hidden=true;return
  box.append(back,h('div',{class:'pdgrid'},gallery(p),info),reviewsBox(p))}
 const imgsOf=p=>{const a=(Array.isArray(p.images)?p.images:[]).filter(okImg);return a.length?a:(okImg(p.image)?[p.image]:[])};
 function openLightbox(a,i){let k=i||0;const v=h('div',{class:'lbveil',role:'dialog','aria-modal':'true'});const img=h('img',{alt:''});
- const show=()=>{img.src=a[k]};const close=()=>{v.remove();document.removeEventListener('keydown',key)};
+ let z=1,tx=0,ty=0;const ap=()=>{img.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')';img.style.cursor=z>=4?'zoom-out':'zoom-in'};const rz=()=>{z=1;tx=0;ty=0;ap()};
+ const zoomAt=(nz,cx,cy)=>{nz=Math.min(6,Math.max(1,nz));const r=img.getBoundingClientRect(),ox=r.left+r.width/2-tx,oy=r.top+r.height/2-ty,f=nz/z;tx=(cx-ox)-(cx-ox-tx)*f;ty=(cy-oy)-(cy-oy-ty)*f;z=nz;if(z===1){tx=0;ty=0}ap()};
+ img.style.cssText+=';touch-action:none;user-select:none;-webkit-user-drag:none;transition:transform .12s ease-out;will-change:transform';img.draggable=false;
+ img.addEventListener('wheel',e=>{e.preventDefault();zoomAt(z*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY)},{passive:false});
+ const P=new Map();let d0=0,z0=1,moved=0;
+ img.addEventListener('pointerdown',e=>{img.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;img.style.transition='none';if(P.size===2){const [p,q]=[...P.values()];d0=Math.hypot(p.x-q.x,p.y-q.y);z0=z}});
+ img.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;if(P.size===2){p.x=e.clientX;p.y=e.clientY;const [a1,b1]=[...P.values()];const d=Math.hypot(a1.x-b1.x,a1.y-b1.y);if(d0)zoomAt(z0*d/d0,(a1.x+b1.x)/2,(a1.y+b1.y)/2);img.style.transition='none';moved=9;return}
+  if(z>1){tx+=e.clientX-p.x;ty+=e.clientY-p.y;moved+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);ap()}p.x=e.clientX;p.y=e.clientY});
+ const up=e=>{P.delete(e.pointerId);img.style.transition='transform .12s ease-out'};img.addEventListener('pointerup',up);img.addEventListener('pointercancel',up);
+ img.addEventListener('click',e=>{e.stopPropagation();if(moved>=6)return;if(z>=4)rz();else zoomAt(z<2?2.5:4,e.clientX,e.clientY)});
+ const show=()=>{img.src=a[k];rz()};const close=()=>{v.remove();document.removeEventListener('keydown',key)};
  const go=d=>{k=(k+d+a.length)%a.length;show()};
  const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1)};
- v.append(img,h('button',{class:'btn alt lbx',type:'button','aria-label':t('close'),text:'✕',onclick:close}));
+ v.append(img,h('button',{class:'btn alt lbx',type:'button','aria-label':t('close'),text:'✕',onclick:close}),h('div',{style:'position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center'},h('button',{class:'btn alt',type:'button','aria-label':'zoom out',text:'−',onclick:()=>zoomAt(z/1.5,innerWidth/2,innerHeight/2)}),h('span',{style:'color:#ddd;font-size:12px',text:LANG==='en'?'Click the image to zoom in more':'اكبس على الصورة لتكبيرها أكثر'}),h('button',{class:'btn alt',type:'button','aria-label':'zoom in',text:'+',onclick:()=>zoomAt(z*1.5,innerWidth/2,innerHeight/2)})));
  if(a.length>1)v.append(h('button',{class:'btn alt lbn',style:'left:10px',type:'button','aria-label':'prev',text:'‹',onclick:()=>go(-1)}),h('button',{class:'btn alt lbn',style:'right:10px',type:'button','aria-label':'next',text:'›',onclick:()=>go(1)}));
  v.addEventListener('click',e=>{if(e.target===v)close()});document.addEventListener('keydown',key);show();document.body.append(v)}
 function gallery(p){const a=imgsOf(p);if(a.length<2)PD.gi=0;else if(PD.gi==null||PD.gi>=a.length)PD.gi=0;
@@ -807,7 +818,7 @@ function quickAdd(p){const pn=$('ctPanel');pn.textContent='';let oi=0,ci=0;const
  pn.append(h('header',null,h('strong',{text:pTitle(p)}),h('button',{class:'btn alt sm',type:'button',text:t('close'),onclick:()=>{$('ctVeil').hidden=true}})));
  const price=h('div',{class:'price',style:'margin-top:8px'});const body=h('div',{style:'display:grid;gap:8px'});pn.append(body,price);
  const cur=()=>({p,opt:hasOpts(p)?p.options[oi]:null,col:hasCols(p)?p.colors[ci]:null});
- const draw=()=>{body.textContent='';if(hasOpts(p)){body.append(h('div',{class:'pdlab',text:t('size')}),h('div',{class:'opts'},p.options.map((o,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(i===oi),text:optName(o),onclick:()=>{oi=i;draw()}}))))}
+ const draw=()=>{body.textContent='';if(hasOpts(p)){body.append(h('div',{class:'pdlab',text:optLab(p)}),h('div',{class:'opts'},p.options.map((o,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(i===oi),text:optName(o),onclick:()=>{oi=i;draw()}}))))}
   if(hasCols(p)){body.append(h('div',{class:'pdlab',text:en?'Color':'اللون'}),h('div',{class:'opts'},p.colors.map((c,i)=>h('button',{type:'button',class:'opt','aria-pressed':String(i===ci),text:colName(c),onclick:()=>{ci=i;draw()}}))))}
   price.textContent=fmt(itemPrice(cur()))};draw();
  pn.append(h('button',{class:'btn gold',type:'button',style:'margin-top:10px;width:100%',text:t('add'),onclick:()=>{$('ctVeil').hidden=true;addCart((hasOpts(p)?p.id+'#'+oi:p.id)+(hasCols(p)?'~'+ci:''))}}));
